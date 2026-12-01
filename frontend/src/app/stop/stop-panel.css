@@ -1,4 +1,8 @@
-:host { display: block; overflow-y: auto; padding: 1.25rem; background: var(--panel); }
+/* `height: 100%` is what makes `overflow-y` scroll: without it the host grows
+   to its content and runs past the grid area, under the attribution bar. Below
+   the 900px breakpoint the panel's row has no definite height, the percentage
+   falls back to auto, and the page scrolls instead, as intended. */
+:host { display: block; box-sizing: border-box; height: 100%; overflow-y: auto; padding: 1.25rem; background: var(--panel); }
 .position { text-transform: uppercase; letter-spacing: 0.08em; font-size: calc(0.7rem * var(--type-scale)); color: var(--muted); margin: 0 0 0.3rem; }
 h2 { margin: 0 0 0.4rem; font-size: calc(1.35rem * var(--type-scale)); }
 .summary { margin: 0 0 1rem; color: var(--soft); font-style: italic; }
