@@ -202,6 +202,15 @@ describe('EditorPage', () => {
     expect(q('[data-publish]')?.getAttribute('href')).toBe('/api/session/publish');
   });
 
+  it('links to the guides in a new tab, so the editor stays where it is', async () => {
+    await mountOpen();
+    const link = q('header [data-guides-link]') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/guides?guide=getting-started');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toContain('noopener');
+    expect(link.textContent?.trim()).toBe('Guides');
+  });
+
   it('names the tab after the tour, marked as editing, and follows title edits', async () => {
     document.title = 'Toursprout — Virtual Walking Tours';
     await mountOpen();

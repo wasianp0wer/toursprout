@@ -19,6 +19,8 @@
       <a href="/view" data-preview>Preview</a>
       <a href="/api/session/export" download data-export>Export bundle</a>
       <a href="/api/session/publish" download data-publish>Publish site</a>
+      <!-- A new tab, so the editor's open tour and unsaved state stay put. -->
+      <a href="/guides?guide=getting-started" target="_blank" rel="noopener" data-guides-link>Guides</a>
       @if (recoveryKey(); as key) {
         <!-- Always on screen, because the moment it is needed is the moment
              the browser has forgotten everything else. Readonly rather than

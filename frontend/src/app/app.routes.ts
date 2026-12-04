@@ -1,5 +1,7 @@
+import { inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { Routes } from '@angular/router';
-import { EntryPage } from './entry/entry-page';
+import { EntryPage, isPublishedPage } from './entry/entry-page';
 import { ViewerPage } from './viewer/viewer-page';
 
 /**
@@ -23,6 +25,15 @@ import { ViewerPage } from './viewer/viewer-page';
  * editor code they can never use. Making both routes eager, or both lazy,
  * looks tidier and is a regression for one audience or the other.
  *
+ * 'guides' is the in-app guides (`/guides?guide=<slug>`), lazy for the same
+ * reason as 'edit'. It is one path segment, with the guide in a query
+ * parameter, because `index.html` has `<base href="./">` for published sites:
+ * a hard load of `/guides/<slug>` would resolve the scripts and styles against
+ * `/guides/` and get the SPA fallback page instead. `build_site` zips the whole `dist`, so every published tour
+ * carries this route and its chunk; the `canMatch` guard makes them inert
+ * there, so a published page's `/guides` falls through to the wildcard
+ * and the viewer, as any other unknown path does.
+ *
  * '**' is insurance for the viewer. With `<base href="./">` a published site
  * opened as `https://host/tour/index.html` leaves the router the remainder
  * `index.html`, which matches neither '' nor 'edit'; without a wildcard that
@@ -43,6 +54,11 @@ export const routes: Routes = [
   {
     path: 'edit',
     loadComponent: () => import('./editor/editor-page').then((m) => m.EditorPage),
+  },
+  {
+    path: 'guides',
+    canMatch: [() => !isPublishedPage(inject(DOCUMENT))],
+    loadComponent: () => import('./guides/guide-page').then((m) => m.GuidePage),
   },
   {
     path: '**',
