@@ -5,6 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Router, provideRouter } from '@angular/router';
 import { WelcomePage } from './welcome-page';
 import type { ExampleSummary } from '../core/session-api';
+import { isBundleName, sortDrop } from './dropped-files';
 
 /**
  * A File carrying the relative path a directory picker would have given it.
@@ -225,6 +226,43 @@ describe('WelcomePage', () => {
     q('[data-reattach]')!.click();
     await settle();
     http.expectNone('/api/session/reattach');
+  });
+
+  it('sends a dropped Tour.TSP to the bundle route', async () => {
+    await mount([]);
+
+    await drop(fileTransfer([new File(['z'], 'Tour.TSP')]));
+
+    const req = http.expectOne('/api/session/import');
+    expect(((req.request.body as FormData).get('file') as File).name).toBe('Tour.TSP');
+    req.flush({ open: true, title: 'Imported' });
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(['/edit']);
+  });
+
+  it('recognises bundle names by extension, case-insensitively', () => {
+    for (const yes of ['tour.tsp', 'Tour.TSP', 'old.zip', 'a/b.Zip']) {
+      expect(isBundleName(yes), yes).toBe(true);
+    }
+    for (const no of ['tour.json', 'tsp', 'x.tsp.json']) {
+      expect(isBundleName(no), no).toBe(false);
+    }
+  });
+
+  it('names the .tsp when two bundles are dropped together', () => {
+    const file = (rel: string) => ({ rel, file: new File(['z'], rel) });
+    expect(sortDrop([file('a.tsp'), file('b.tsp')]).problem).toBe(
+      'A packaged bundle has to be dropped on its own. Drop just the .tsp.');
+    expect(sortDrop([file('a.zip'), file('b.zip')]).problem).toBe(
+      'A packaged bundle has to be dropped on its own. Drop just the .zip.');
+  });
+
+  it('still imports a drop with a stray .tsp export sitting in it', () => {
+    const file = (rel: string) => ({ rel, file: new File(['z'], rel) });
+    const sorted = sortDrop([file('tour.json'), file('media/a.jpg'), file('keep.tsp')]);
+    expect(sorted.skipped).toContain('keep.tsp');
+    expect(sorted.problem).toBeNull();
+    expect(sorted.parts.length).toBe(2);
   });
 
   it('sends a dropped .zip to the bundle route', async () => {

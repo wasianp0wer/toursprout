@@ -2,7 +2,7 @@ import { Component, ElementRef, inject, signal, viewChild } from '@angular/core'
 import { Router } from '@angular/router';
 import { SessionApi, type ExampleSummary, type SessionSummary } from '../core/session-api';
 import {
-  filesWithPaths, readDroppedFiles, sortDrop, type DroppedFile,
+  filesWithPaths, isBundleName, readDroppedFiles, sortDrop, type DroppedFile,
 } from './dropped-files';
 
 /**
@@ -188,13 +188,13 @@ export class WelcomePage {
   }
 
   /**
-   * One drop, one import. A single `.zip` is a packaged bundle and goes to
+   * One drop, one import. A single bundle (`.tsp`, or an older `.zip`) goes to
    * the bundle route; anything else is a loose `tour.json` with its media and
    * goes to the loose-file route, filtered first.
    */
   private async ingest(dropped: DroppedFile[]): Promise<void> {
     if (dropped.length === 0) return;
-    if (dropped.length === 1 && dropped[0].rel.toLowerCase().endsWith('.zip')) {
+    if (dropped.length === 1 && isBundleName(dropped[0].rel)) {
       await this.open(() => this.api.importBundle(dropped[0].file));
       return;
     }
