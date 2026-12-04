@@ -84,6 +84,13 @@ describe('ViewerPage', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Loading the tour');
+    expect(el.querySelector('[data-loader="icon"]')).toBeTruthy();
+    // The viewer's own tokens are set on this host, so the loader must read the
+    // boot colours first or it would paint the editor's defaults.
+    const css = readFileSync(join(process.cwd(), 'src/app/viewer/viewer-page.css'), 'utf8');
+    expect(css).toContain('var(--boot-accent, var(--accent))');
+    expect(css).toContain('var(--boot-muted, var(--muted))');
+    expect(css).toContain('var(--boot-paper, var(--paper))');
     http.expectOne('tour-data/config.json');
     http.expectOne('tour-data/tour.json');
   });
@@ -224,7 +231,7 @@ describe('ViewerPage', () => {
     const css = readFileSync(join(process.cwd(), 'src/app/viewer/viewer-page.css'), 'utf8');
 
     it('paints the page colour on the host so body never shows through', () => {
-      expect(css).toMatch(/:host\s*\{[^}]*background:\s*var\(--paper\)/);
+      expect(css).toMatch(/:host\s*\{[^}]*background:\s*var\(--boot-paper,\s*var\(--paper\)\)/);
       expect(css).toMatch(/:host\s*\{[^}]*min-height:\s*100vh/);
     });
 
@@ -300,7 +307,9 @@ describe('ViewerPage', () => {
     it('names only tokens that cssVariablesFor emits', () => {
       // A var() nobody emits renders as nothing, silently: jsdom, lint and
       // the production build all let it through.
-      const known = new Set([...Object.keys(cssVariablesFor(resolveTheme(null))), '--type-scale']);
+      const known = new Set([...Object.keys(cssVariablesFor(resolveTheme(null))), '--type-scale',
+        // Written onto <html> by publishing, not by cssVariablesFor.
+        '--boot-paper', '--boot-accent', '--boot-muted']);
       for (const f of files) {
         const css = readFileSync(join(process.cwd(), f), 'utf8');
         for (const m of css.matchAll(/var\((--[\w-]+)/g)) {

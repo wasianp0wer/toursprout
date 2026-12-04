@@ -6,13 +6,14 @@ import { ConfigStore } from '../core/config-store';
 import { cssVariablesFor, resolveTheme } from '../core/theme';
 import { TourApi } from '../core/tour-api';
 import { TourStore } from '../core/tour-store';
+import { IconLoader } from './icon-loader';
 import { MapPane } from '../map/map-pane';
 import { PanoramaPane } from '../panorama/panorama-pane';
 import { StopPanel } from '../stop/stop-panel';
 
 @Component({
   selector: 'app-viewer-page',
-  imports: [MapPane, PanoramaPane, StopPanel],
+  imports: [IconLoader, MapPane, PanoramaPane, StopPanel],
   templateUrl: './viewer-page.html',
   styleUrl: './viewer-page.css',
 })

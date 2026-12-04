@@ -16,9 +16,18 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: var(--paper);
+  background: var(--boot-paper, var(--paper));
   color: var(--ink);
   font-size: calc(1rem * var(--type-scale));
+}
+/* The loader reads the boot colours first because this host's own tokens are
+   not set until the tour arrives; on a published page the boot colours are the
+   tour's resolved colours, so the loading screen already looks like the tour.
+   Elsewhere (the preview) they are unset and the tokens apply. */
+app-icon-loader {
+  --loader-ring: var(--boot-accent, var(--accent));
+  --loader-text: var(--boot-muted, var(--muted));
+  --loader-track: color-mix(in srgb, var(--boot-muted, var(--muted)) 30%, transparent);
 }
 .layout {
   display: grid;
@@ -42,7 +51,7 @@
 .attribution a { color: var(--muted); text-decoration: none; }
 .attribution a:hover { text-decoration: underline; }
 .tour-title { color: var(--accent); letter-spacing: 0.05em; text-transform: uppercase; }
-.loading, .fatal { padding: 2rem; }
+.fatal { padding: 2rem; }
 .fatal { color: var(--error); }
 
 /* widePanel is the default above: panorama over map on the left, the stop

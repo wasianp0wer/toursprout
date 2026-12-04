@@ -1,0 +1,54 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 100vh;
+}
+.mark { position: relative; width: 80px; height: 80px; }
+svg { position: absolute; inset: 0; display: block; }
+img {
+  position: absolute;
+  inset: 12px;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.track, .arc { fill: none; stroke-width: 3; }
+.track { stroke: var(--loader-track, rgba(128, 128, 128, 0.25)); }
+/* A quarter of the ring, so a still frame (reduced motion) still reads as a
+   ring with a mark on it rather than a full circle. */
+.arc {
+  stroke: var(--loader-ring, #6b6a66);
+  stroke-linecap: round;
+  stroke-dasharray: 25 75;
+  transform-origin: 40px 40px;
+}
+p {
+  margin: 0;
+  font: 0.95rem 'Libre Franklin', system-ui, sans-serif;
+  color: var(--loader-text, #6b6a66);
+}
+/* Not display:none, which would take the status out of the accessibility tree. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The default state is the still arc; the turning is layered on only for
+   people who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .arc { animation: turn 1.2s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc { animation: none; }
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}

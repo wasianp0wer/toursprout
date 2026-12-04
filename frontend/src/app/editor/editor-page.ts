@@ -12,6 +12,7 @@ import { InspectorPane } from './inspector-pane';
 import { ThemeDialog } from './theme-dialog';
 import { OutlinePane } from './outline-pane';
 import { setTourDescription, setTourTitle } from './document-ops';
+import { resolveTheme } from '../core/theme';
 import { ConfigStore } from '../core/config-store';
 import { SessionApi } from '../core/session-api';
 import { TourApi } from '../core/tour-api';
@@ -47,6 +48,15 @@ export class EditorPage {
       case 'error': return 'Save failed';
       default: return this.store.dirty() ? 'Unsaved changes' : 'No changes yet';
     }
+  });
+
+  /** The tour's own colours ride on the link so the published page can paint
+   * its loading screen before any script runs. Computed, so a theme change
+   * after load is on the link the author clicks. */
+  protected readonly publishHref = computed(() => {
+    const t = resolveTheme(this.store.draft()?.theme);
+    const qs = new URLSearchParams({ paper: t.paper, accent: t.accent, muted: t.muted });
+    return `/api/session/publish?${qs}`;
   });
 
   protected readonly loading = signal(true);

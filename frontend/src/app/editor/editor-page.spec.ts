@@ -6,7 +6,8 @@ import { Router, provideRouter } from '@angular/router';
 import { Autosave, AUTOSAVE_DEBOUNCE_MS } from './autosave';
 import { EditorPage } from './editor-page';
 import { EditorStore } from './editor-store';
-import { addStop } from './document-ops';
+import { addStop, setThemePreset } from './document-ops';
+import { resolveTheme } from '../core/theme';
 import { tour } from './test-builders';
 import { ConfigStore } from '../core/config-store';
 import type { SessionSummary } from '../core/session-api';
@@ -200,7 +201,30 @@ describe('EditorPage', () => {
     // fetch. The `download` attribute is half of what makes it that.
     expect(q('[data-export]')?.getAttribute('href')).toBe('/api/session/export');
     expect(q('[data-export]')?.hasAttribute('download')).toBe(true);
-    expect(q('[data-publish]')?.getAttribute('href')).toBe('/api/session/publish');
+    expect(q('[data-publish]')?.hasAttribute('download')).toBe(true);
+  });
+
+  function publishHref(): string {
+    const t = resolveTheme(store.draft()?.theme);
+    const qs = new URLSearchParams({ paper: t.paper, accent: t.accent, muted: t.muted });
+    return `/api/session/publish?${qs}`;
+  }
+
+  it('puts the resolved theme colours on the publish link', async () => {
+    await mountOpen();
+    const href = q('[data-publish]')?.getAttribute('href');
+    expect(href).toBe(publishHref());
+    expect(href).toMatch(/^\/api\/session\/publish\?paper=%23[0-9a-f]{6}&accent=%23[0-9a-f]{6}&muted=%23[0-9a-f]{6}$/);
+  });
+
+  it('updates the publish link when the theme changes', async () => {
+    await mountOpen();
+    const before = q('[data-publish]')?.getAttribute('href');
+    store.apply((t) => setThemePreset(t, 'civic'));
+    fixture.detectChanges();
+    const after = q('[data-publish]')?.getAttribute('href');
+    expect(after).not.toBe(before);
+    expect(after).toBe(publishHref());
   });
 
   it('links to the guides in a new tab, so the editor stays where it is', async () => {
