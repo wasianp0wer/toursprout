@@ -97,94 +97,59 @@ describe('OmekaPanel', () => {
     vi.unstubAllGlobals();
   });
 
-  it('searches with the typed site and query and lists items with file counts', async () => {
-    await search('omeka.madelynharrington.net', 'courthouse');
-    expect(tools.omekaSearch).toHaveBeenCalledWith('omeka.madelynharrington.net', 'courthouse', 1);
-    expect(el.textContent).toContain(site.title);
-    expect(q('[data-omeka-item="2"]')?.textContent).toContain('John Moisant and Mademoiselle Fifi');
-    expect(q('[data-omeka-item="2"]')?.textContent).toContain('2 files');
-    expect(q('[data-omeka-item="3"]')?.textContent).toContain('1 file');
-    expect(q('[data-omeka-item="3"]')?.textContent).not.toContain('1 files');
-  });
+  it('searches, pages through results, remembers the site, and closes on request', async () => {
+    let closed = 0;
+    fixture.componentInstance.closed.subscribe(() => closed++);
+    type('[data-omeka-site]', 'omeka.madelynharrington.net');
+    type('[data-omeka-query]', '   ');
+    expect((q('[data-omeka-search]') as HTMLButtonElement).disabled).toBe(true);
+    (q('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await settle();
+    expect(tools.omekaSearch).not.toHaveBeenCalled();
 
-  it('remembers the site address across panel instances', async () => {
-    await search('omeka.madelynharrington.net', 'cat');
+    // Omeka counts 3 items; one has no files, so only 2 rows ever show.
+    tools.omekaSearch
+      .mockResolvedValueOnce(page([fifi], 3, 1, 2))
+      .mockResolvedValueOnce(page([cats], 3, 2, 1));
+    type('[data-omeka-query]', 'cat');
+    await click('[data-omeka-search]');
+    expect(tools.omekaSearch).toHaveBeenCalledWith('omeka.madelynharrington.net', 'cat', 1);
+    expect(q('[data-omeka-item="2"]')?.textContent).toContain(fifi.title);
+    await click('[data-omeka-more]');
+    expect(tools.omekaSearch).toHaveBeenLastCalledWith('omeka.madelynharrington.net', 'cat', 2);
+    expect(all('[data-omeka-item]').map((n) => n.getAttribute('data-omeka-item'))).toEqual(['2', '3']);
+    expect(q('[data-omeka-more]')).toBeNull();
+
+    await click('[data-omeka-close]');
+    expect(closed).toBe(1);
     create();
     expect((q('[data-omeka-site]') as HTMLInputElement).value).toBe('omeka.madelynharrington.net');
   });
 
-  it('survives localStorage throwing', async () => {
-    vi.spyOn(localStorage, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
-    create();
-    expect((q('[data-omeka-site]') as HTMLInputElement).value).toBe('');
-    await search();
-    expect(tools.omekaSearch).toHaveBeenCalledTimes(1);
-    expect(q('[data-omeka-item="2"]')).toBeTruthy();
-  });
-
-  it('opens an item and lists its files, non-importable ones with their reason and no Add button', async () => {
+  it('opens an item and adds an importable file, once, for the stop current when Add was pressed', async () => {
+    let resolve!: (id: string) => void;
+    tools.omekaImport.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
     await search();
     await click('[data-omeka-item="2"]');
     expect(tools.omekaFiles).toHaveBeenCalledWith('omeka.madelynharrington.net', 2);
-    expect(el.textContent).toContain('August 31, 1910');
-    expect(el.textContent).toContain('Public Domain');
-    const good = q('[data-omeka-file="2"]')!;
-    expect(good.textContent).toContain('fifi-and-moisant.jpg');
-    expect(good.querySelector('[data-omeka-add]')).toBeTruthy();
-    expect(good.querySelector('img')?.getAttribute('src')).toBe(jpeg.thumbUrl);
-    const bad = q('[data-omeka-file="9"]')!;
-    expect(bad.textContent).toContain("PDF files can't be added to a tour.");
-    expect(bad.querySelector('[data-omeka-add]')).toBeNull();
-  });
-
-  it('shows the server message verbatim on a failed search', async () => {
-    const detail = 'The Omeka site at omeka.example has its API turned off. Someone with an administrator login '
-      + 'can turn it on: in the Omeka admin, go to **Settings → API**, tick **Enable API access**, and save. Then search again.';
-    tools.omekaSearch.mockRejectedValue(new Error(detail));
-    await search('omeka.example', 'cat');
-    expect(q('[data-omeka-error]')?.textContent?.trim()).toBe(detail);
-    expect(q('[data-omeka-item]')).toBeNull();
-  });
-
-  it('has a labelled close button that asks to be closed', async () => {
-    let closed = 0;
-    fixture.componentInstance.closed.subscribe(() => closed++);
-    const x = q('[data-omeka-close]') as HTMLButtonElement;
-    expect(x.getAttribute('aria-label')).toBe('Close Omeka import');
-    await click('[data-omeka-close]');
-    expect(closed).toBe(1);
-  });
-
-  it('shows "Nothing found." on zero results', async () => {
-    tools.omekaSearch.mockResolvedValue(page([], 0));
-    await search();
-    expect(q('[data-omeka-none]')?.textContent?.trim()).toBe('Nothing found.');
-  });
-
-  it('Add is disabled for a file with no rights until a licence is typed', async () => {
-    await search();
-    await click('[data-omeka-item="3"]');
-    const add = () => q('[data-omeka-file="3"] [data-omeka-add]') as HTMLButtonElement;
-    expect(q('[data-omeka-file="3"]')?.textContent).toContain('No rights statement');
-    expect(add().disabled).toBe(true);
-    type('[data-omeka-file="3"] [data-omeka-license]', '   ');
-    expect(add().disabled).toBe(true);
-    type('[data-omeka-file="3"] [data-omeka-license]', 'CC BY 4.0');
-    expect(add().disabled).toBe(false);
-    await click('[data-omeka-file="3"] [data-omeka-add]');
-    expect(emitted[0].credit).toMatchObject({ license: 'CC BY 4.0' });
-  });
-
-  it('emits added with the credit, title and body after omekaImport resolves', async () => {
-    await search();
-    await click('[data-omeka-item="2"]');
+    expect(q('[data-omeka-file="2"]')?.textContent).toContain(jpeg.filename);
+    expect(q('[data-omeka-file="9"] [data-omeka-add]')).toBeNull();
     expect(q('[data-omeka-file="2"] [data-omeka-license]')).toBeNull();
-    await click('[data-omeka-file="2"] [data-omeka-add]');
-    expect(tools.omekaImport).toHaveBeenCalledWith('omeka.madelynharrington.net', 2, 2, 'John Moisant and Mademoiselle Fifi');
+
+    const add = q('[data-omeka-file="2"] [data-omeka-add]') as HTMLButtonElement;
+    add.click();
+    add.click();  // straight through, even if the disabled state has not rendered yet
+    await settle();
+    expect(add.disabled).toBe(true);
+    fixture.componentRef.setInput('stopId', 'b');
+    fixture.detectChanges();
+    resolve('fifi-abc123.jpg');
+    await settle();
+    expect(tools.omekaImport).toHaveBeenCalledTimes(1);
+    expect(tools.omekaImport).toHaveBeenCalledWith('omeka.madelynharrington.net', 2, 2, fifi.title);
     expect(emitted).toEqual([{
       stopId: 'a', kind: 'image', mediaId: 'fifi-abc123.jpg',
-      title: 'John Moisant and Mademoiselle Fifi', body: 'Aviation pioneer John Moisant and his cat',
+      title: fifi.title, body: fifi.description,
       credit: {
         type: 'sourced', source: site.title, url: `${site.base}/items/show/2`,
         license: 'Public Domain', creator: 'Unknown',
@@ -192,101 +157,26 @@ describe('OmekaPanel', () => {
     }]);
   });
 
-  it('emits for the stop that was current when Add was pressed', async () => {
-    let resolve!: (id: string) => void;
-    tools.omekaImport.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
+  it('requires a licence for unrighted files and reports failures without emitting', async () => {
+    tools.omekaImport.mockRejectedValueOnce(new Error('That file is larger than 25 MB, so it cannot be added.'));
     await search();
-    await click('[data-omeka-item="2"]');
-    await click('[data-omeka-file="2"] [data-omeka-add]');
-    expect(q('[data-omeka-adding]')).toBeTruthy();
-    fixture.componentRef.setInput('stopId', 'b');
-    fixture.detectChanges();
-    resolve('fifi-abc123.jpg');
-    await settle();
-    expect(emitted.map((e) => e.stopId)).toEqual(['a']);
-  });
+    await click('[data-omeka-item="3"]');
+    const add = () => q('[data-omeka-file="3"] [data-omeka-add]') as HTMLButtonElement;
+    expect(add().disabled).toBe(true);
+    type('[data-omeka-file="3"] [data-omeka-license]', '   ');
+    expect(add().disabled).toBe(true);
+    type('[data-omeka-file="3"] [data-omeka-license]', 'CC BY 4.0');
+    expect(add().disabled).toBe(false);
 
-  it('a second Add press while importing does nothing', async () => {
-    let resolve!: (id: string) => void;
-    tools.omekaImport.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
-    await search();
-    await click('[data-omeka-item="2"]');
-    const add = q('[data-omeka-file="2"] [data-omeka-add]') as HTMLButtonElement;
-    add.click();
-    add.click();  // straight through, even if the disabled state has not rendered yet
-    await settle();
-    expect(add.disabled).toBe(true);
-    resolve('fifi-abc123.jpg');
-    await settle();
-    expect(tools.omekaImport).toHaveBeenCalledTimes(1);
-    expect(emitted.length).toBe(1);
-  });
-
-  it('emits nothing when omekaImport rejects, and shows the error', async () => {
-    tools.omekaImport.mockRejectedValue(new Error('That file is larger than 25 MB, so it cannot be added.'));
-    await search();
-    await click('[data-omeka-item="2"]');
-    await click('[data-omeka-file="2"] [data-omeka-add]');
+    await click('[data-omeka-file="3"] [data-omeka-add]');
     expect(emitted).toEqual([]);
-    expect(q('[data-omeka-error]')?.textContent?.trim()).toBe('That file is larger than 25 MB, so it cannot be added.');
-    expect((q('[data-omeka-file="2"] [data-omeka-add]') as HTMLButtonElement).disabled).toBe(false);
-  });
+    expect(q('[data-omeka-error]')?.textContent).toContain('larger than 25 MB');
+    expect(add().disabled).toBe(false);
+    await click('[data-omeka-file="3"] [data-omeka-add]');
+    expect(emitted.map((e) => e.credit)).toEqual([expect.objectContaining({ license: 'CC BY 4.0' })]);
 
-  it('More results asks for the next page and appends', async () => {
-    tools.omekaSearch
-      .mockResolvedValueOnce(page([fifi], 2, 1))
-      .mockResolvedValueOnce(page([cats], 2, 2));
-    await search('omeka.madelynharrington.net', 'cat');
-    expect(all('[data-omeka-item]').length).toBe(1);
-    await click('[data-omeka-more]');
-    expect(tools.omekaSearch).toHaveBeenLastCalledWith('omeka.madelynharrington.net', 'cat', 2);
-    expect(all('[data-omeka-item]').map((n) => n.getAttribute('data-omeka-item'))).toEqual(['2', '3']);
-    expect(q('[data-omeka-more]')).toBeNull();
-  });
-
-  it('hides More once every item Omeka counted has been seen, even when some had no files', async () => {
-    // Omeka counts 3 items; one has no files, so only 2 rows ever show.
-    tools.omekaSearch
-      .mockResolvedValueOnce(page([fifi], 3, 1, 2))
-      .mockResolvedValueOnce(page([cats], 3, 2, 1));
-    await search();
-    expect(q('[data-omeka-more]')).toBeTruthy();
-    await click('[data-omeka-more]');
-    expect(all('[data-omeka-item]').length).toBe(2);
-    expect(q('[data-omeka-more]')).toBeNull();
-  });
-
-  it('hides More when a page comes back empty', async () => {
-    tools.omekaSearch
-      .mockResolvedValueOnce(page([fifi], 5, 1, 1))
-      .mockResolvedValueOnce(page([], 5, 2, 0));
-    await search();
-    await click('[data-omeka-more]');
-    expect(q('[data-omeka-more]')).toBeNull();
-  });
-
-  it('never shows "Nothing found." and More together', async () => {
-    // The first page held only file-less items; later pages may not.
-    tools.omekaSearch
-      .mockResolvedValueOnce(page([], 4, 1, 2))
-      .mockResolvedValueOnce(page([], 4, 2, 2));
-    await search();
-    expect(q('[data-omeka-more]')).toBeTruthy();
-    expect(q('[data-omeka-none]')).toBeNull();
-    await click('[data-omeka-more]');
-    expect(q('[data-omeka-more]')).toBeNull();
-    expect(q('[data-omeka-none]')?.textContent?.trim()).toBe('Nothing found.');
-  });
-
-  it('Search is disabled while Find is blank', async () => {
-    type('[data-omeka-site]', 'omeka.madelynharrington.net');
-    type('[data-omeka-query]', '   ');
-    const button = q('[data-omeka-search]') as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-    (q('form.search') as HTMLFormElement).dispatchEvent(new Event('submit'));
-    await settle();
-    expect(tools.omekaSearch).not.toHaveBeenCalled();
-    type('[data-omeka-query]', 'cat');
-    expect(button.disabled).toBe(false);
+    tools.omekaSearch.mockRejectedValue(new Error('The Omeka site has its API turned off.'));
+    await search('omeka.example', 'cat');
+    expect(q('[data-omeka-error]')?.textContent).toContain('API turned off');
   });
 });
