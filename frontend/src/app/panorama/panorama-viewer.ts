@@ -36,13 +36,24 @@ export interface ImageryReport {
   compassAngle: number | null;
 }
 
+/** How a viewer is set up when it is attached. Omitted fields keep the defaults. */
+export interface AttachOptions {
+  /**
+   * The street view's own keyboard navigation (arrow keys step to the next
+   * image). On unless set to false. The editor turns it off: there the arrow
+   * keys nudge the selected photograph, and stepping the viewer away from the
+   * stop's image loses the panorama fix that placement depends on.
+   */
+  keyboard?: boolean;
+}
+
 /**
  * The seam that contains mapillary-js and three.js. Nothing outside the
  * panorama folder should import either directly — mapillary-js was last
  * published in 2023 and is expected to be replaced.
  */
 export interface PanoramaViewer {
-  attach(container: HTMLElement, accessToken: string): void;
+  attach(container: HTMLElement, accessToken: string, options?: AttachOptions): void;
   load(imageId: string, bearing: number): Promise<void>;
   setMarkers(markers: OverlayMarker[]): void;
   /**

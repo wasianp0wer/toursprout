@@ -100,7 +100,10 @@ export class EditPanoramaPane {
       const imageId = this.imageId();
       if (!imageId) return;
       if (!this.attached) {
-        this.viewer.attach(this.container().nativeElement, this.config.mapillaryToken());
+        // Keyboard off: the arrow keys are this pane's nudges ("Arrows move").
+        // Left on, an arrow after a click on the street view also stepped to
+        // another image and lost the panorama fix placement depends on.
+        this.viewer.attach(this.container().nativeElement, this.config.mapillaryToken(), { keyboard: false });
         this.attached = true;
       }
       const bearing = untracked(() => this.store.currentStop()?.panorama.bearing ?? 0);

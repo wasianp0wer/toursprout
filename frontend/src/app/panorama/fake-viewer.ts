@@ -1,4 +1,4 @@
-import type { ImageryReport, OverlayMarker, PanoramaViewer } from './panorama-viewer';
+import type { AttachOptions, ImageryReport, OverlayMarker, PanoramaViewer } from './panorama-viewer';
 import type { InWorldPlacement } from './in-world-placement';
 import type { MarkerColours } from '../core/theme';
 
@@ -30,6 +30,8 @@ export class FakeViewer implements PanoramaViewer {
   rerenders = 0;
   failNextLoad = false;
   attachedTo: HTMLElement | null = null;
+  /** The options attach() was given; undefined when the caller passed none. */
+  attachOptions: AttachOptions | undefined = undefined;
 
   private markerHandler: ((id: string) => void) | null = null;
   private positionHandler:
@@ -37,8 +39,9 @@ export class FakeViewer implements PanoramaViewer {
     | null = null;
   private reportHandler: ((report: ImageryReport) => void) | null = null;
 
-  attach(container: HTMLElement): void {
+  attach(container: HTMLElement, _accessToken?: string, options?: AttachOptions): void {
     this.attachedTo = container;
+    this.attachOptions = options;
   }
 
   async load(imageId: string, bearing: number): Promise<void> {

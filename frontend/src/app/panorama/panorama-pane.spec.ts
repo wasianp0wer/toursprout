@@ -93,6 +93,12 @@ describe('PanoramaPane', () => {
     expect(fake.attachedTo).toBeTruthy();
   });
 
+  it('attaches with no options, so the reader keeps the keyboard navigation it has', async () => {
+    store.load(tour());
+    await render();
+    expect(fake.attachOptions).toBeUndefined();
+  });
+
   it('reloads when the stop changes', async () => {
     store.load(tour());
     const fixture = await render();

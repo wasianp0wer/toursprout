@@ -66,6 +66,15 @@ describe('EditPanoramaPane', () => {
       expect(fake.loaded).toEqual([{ imageId: 'img-1', bearing: 90 }]);
     });
 
+    // The arrow keys belong to the nudges ("Arrows move"). With the street
+    // view's own keyboard navigation on, a click on the street view followed
+    // by an arrow also stepped to another image, and the editor lost the
+    // panorama fix the turning handle and Derive depend on.
+    it("attaches with the street view's own keyboard navigation off", async () => {
+      await start([photo()]);
+      expect(fake.attachOptions).toEqual({ keyboard: false });
+    });
+
     it('shows a hint and loads nothing when no stop is selected', async () => {
       await start([photo()], null);
       expect(q('[data-pano-empty]')).toBeTruthy();
