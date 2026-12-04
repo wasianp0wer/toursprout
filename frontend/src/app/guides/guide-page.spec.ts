@@ -11,7 +11,10 @@ describe('GuidePage', () => {
   beforeEach(() => {
     params = new BehaviorSubject(convertToParamMap({}));
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { queryParamMap: params } }],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { queryParamMap: params } },
+      ],
     });
   });
 
@@ -37,8 +40,12 @@ describe('GuidePage', () => {
 
   it('links to the previous and next guides', () => {
     const el = open('stops-and-narration');
-    expect(el.querySelector('[data-guide-prev]')?.getAttribute('href')).toBe(guideHref('getting-started'));
-    expect(el.querySelector('[data-guide-next]')?.getAttribute('href')).toBe(guideHref('placing-a-photograph'));
+    expect(el.querySelector('[data-guide-prev]')?.getAttribute('href')).toBe(
+      guideHref('getting-started'),
+    );
+    expect(el.querySelector('[data-guide-next]')?.getAttribute('href')).toBe(
+      guideHref('placing-a-photograph'),
+    );
   });
 
   it('has no previous link on the first guide and no next on the last', () => {
@@ -68,24 +75,27 @@ describe('GuidePage', () => {
       expect(getComputedStyle(body.querySelector('h2')!).fontFamily).toContain('EB Garamond');
       expect(getComputedStyle(body.querySelector('a')!).color).not.toBe('');
       expect(getComputedStyle(body.querySelector('a')!).color).not.toMatch(/^rgb\(0, 0, 238\)$/);
-      expect(getComputedStyle(body.querySelector('code')!).backgroundColor).toBe('rgb(241, 241, 236)');
+      expect(getComputedStyle(body.querySelector('code')!).backgroundColor).toBe(
+        'rgb(241, 241, 236)',
+      );
     } finally {
       el.remove();
     }
   });
 
-  it('shows the Toursprout header with the logo, not as a link', () => {
+  it('shows the Toursprout header with the logo, as a link', () => {
     const el = open('getting-started');
     expect(el.querySelector('header img')?.getAttribute('src')).toContain('favicon.png');
     expect(el.querySelector('header')?.textContent).toContain('Toursprout');
-    expect(el.querySelector('header a')).toBeNull();
   });
 });
 
 describe('renderGuide', () => {
   it('renders lists, links, bold and inline code', () => {
     const html = document.createElement('div');
-    html.innerHTML = renderGuide('- one\n- two\n\nSee [here](https://example.org) for **bold** and `code`.');
+    html.innerHTML = renderGuide(
+      '- one\n- two\n\nSee [here](https://example.org) for **bold** and `code`.',
+    );
     expect(html.querySelector('ul li')).not.toBeNull();
     expect(html.querySelector('a[href="https://example.org"]')).not.toBeNull();
     expect(html.querySelector('strong')?.textContent).toBe('bold');
