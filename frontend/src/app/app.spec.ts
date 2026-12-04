@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -8,6 +8,7 @@ import { routes } from './app.routes';
 import { EntryPage } from './entry/entry-page';
 import { ViewerPage } from './viewer/viewer-page';
 import { EditorPage } from './editor/editor-page';
+import { GuidePage } from './guides/guide-page';
 import { PANORAMA_VIEWER } from './panorama/panorama-pane';
 import { FakeViewer } from './panorama/fake-viewer';
 
@@ -51,6 +52,25 @@ describe('app routing', () => {
     const harness = await RouterTestingHarness.create('/edit');
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(EditorPage);
     http.expectOne('/api/session').flush({ open: false });
+  });
+
+  it.each(['/guides/getting-started', '/guides'])("routes %s to the guides", async (url) => {
+    const harness = await RouterTestingHarness.create(url);
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(GuidePage);
+  });
+
+  // A published site carries the whole dist, guides chunk included, but must
+  // never show them: the guide URL falls through to the viewer.
+  describe('on a published page', () => {
+    beforeEach(() => { document.documentElement.dataset['published'] = ''; });
+    afterEach(() => { delete document.documentElement.dataset['published']; });
+
+    it('does not show the guides', async () => {
+      const harness = await RouterTestingHarness.create('/guides/getting-started');
+      expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ViewerPage);
+      http.expectOne('tour-data/config.json').error(new ProgressEvent('network'));
+      http.expectOne('tour-data/tour.json').error(new ProgressEvent('network'));
+    });
   });
 
   // A published site opened as https://host/tour/index.html leaves the router

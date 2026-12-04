@@ -1,0 +1,37 @@
+<header class="masthead">
+  <img src="favicon.png" width="32" height="32" alt="" />
+  <span>Toursprout</span>
+</header>
+<div class="layout">
+  <nav class="guide-nav" aria-label="Guides" data-guide-nav>
+    <ul>
+      @for (g of guides; track g.slug) {
+        <li>
+          <a [routerLink]="['/guides', g.slug]" [attr.aria-current]="g === guide() ? 'page' : null">{{ g.title }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <main>
+    @if (guide(); as g) {
+      <article class="guide-body" data-guide-body [innerHTML]="html()"></article>
+      <div class="pager">
+        @if (prev(); as p) {
+          <a class="prev" data-guide-prev [routerLink]="['/guides', p.slug]">&larr; {{ p.title }}</a>
+        }
+        @if (next(); as n) {
+          <a class="next" data-guide-next [routerLink]="['/guides', n.slug]">{{ n.title }} &rarr;</a>
+        }
+      </div>
+    } @else {
+      <section data-guide-index>
+        <h1>Guides</h1>
+        <ul>
+          @for (g of guides; track g.slug) {
+            <li><a [routerLink]="['/guides', g.slug]">{{ g.title }}</a></li>
+          }
+        </ul>
+      </section>
+    }
+  </main>
+</div>
