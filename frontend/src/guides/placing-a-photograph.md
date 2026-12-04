@@ -1,6 +1,6 @@
 # Placing a photograph
 
-An old photograph is most striking when it stands in the street view, in the
+A historical photograph is most striking when it stands in the street view, in the
 place where the camera stood. This guide shows you how to add a photograph,
 credit it properly, and set it into the view so it lines up with the street
 today.
