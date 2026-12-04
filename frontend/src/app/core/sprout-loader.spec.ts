@@ -55,12 +55,16 @@ describe('SproutLoader', () => {
 describe('styles.css body rules', () => {
   const css = readFileSync(join(process.cwd(), 'src/styles.css'), 'utf8');
 
-  it('keeps the dark fallback only on published pages', () => {
-    expect(css).toMatch(/html\[data-published\] body\s*\{[^}]*background:\s*var\(--boot-paper,\s*#14161a\)/);
+  it('carries the boot fallback on the unscoped body rule, which critical-CSS inlining keeps', () => {
+    const rule = css.match(/(?:^|\n)body\s*\{[^}]*\}/)![0];
+    expect(rule).toMatch(/background:\s*var\(--boot-paper,\s*#14161a\)/);
+    expect(rule).toContain('#ecebe6');
+    expect(css).not.toMatch(/html\[data-published\]\s*body/);
   });
 
-  it('is white everywhere else', () => {
-    const rule = css.match(/(?:^|\n)body\s*\{[^}]*\}/)![0];
-    expect(rule).toContain('#fff');
+  it('is white on the authoring pages, which carry no data-published', () => {
+    const rule = css.match(/html:not\(\[data-published\]\) body\s*\{[^}]*\}/)![0];
+    expect(rule).toContain('background: #fff');
+    expect(rule).toContain('#1d1d1b');
   });
 });

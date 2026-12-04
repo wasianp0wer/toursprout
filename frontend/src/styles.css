@@ -109,18 +109,24 @@ app-viewer-page h2, app-viewer-page h3 {
 }
 
 html, body { height: 100%; margin: 0; }
+/* The unscoped rule is the published page's, and carries the boot fallback on
+   purpose. The production build inlines critical CSS by matching rules against
+   the unmarked dist/index.html, so only a rule that matches an html tag with
+   no data-published attribute is kept inline; a rule scoped to
+   html[data-published] is left to the async stylesheet and a dark tour would
+   flash white until it loads. So the published look (the tour's own page
+   colour, written onto the html tag at publish time as --boot-paper, with the
+   dark fallback for a publish that carried none) is the default, and the
+   authoring screens, which never carry the attribute, opt out below. The
+   viewer paints its own --paper once it mounts. */
 body {
   font-family: Georgia, 'Times New Roman', serif;
-  background: #fff;
-  color: #1d1d1b;
-}
-/* A published page's first paint is the tour's own page colour (written onto
-   the html tag at publish time), so a light-themed tour never flashes dark.
-   The dark fallback stays for a publish that carried no colours. Elsewhere
-   the authoring screens are white, and the viewer paints its own --paper. */
-html[data-published] body {
   background: var(--boot-paper, #14161a);
   color: #ecebe6;
+}
+html:not([data-published]) body {
+  background: #fff;
+  color: #1d1d1b;
 }
 
 /* Numbered tour pins. Leaflet builds marker icons as plain DOM, so the pin is

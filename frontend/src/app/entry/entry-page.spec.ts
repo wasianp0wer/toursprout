@@ -192,6 +192,21 @@ describe('EntryPage', () => {
     expect(waitingLine(fixture)).toBeNull();
   });
 
+  it('keeps the same loader element when the waiting notice appears', async () => {
+    vi.useFakeTimers();
+    const fixture = mount();
+    http.expectOne('/api/session');
+    const host = fixture.nativeElement as HTMLElement;
+    const before = host.querySelector('[data-loader="sprout"]');
+    expect(before).toBeTruthy();
+
+    await vi.advanceTimersByTimeAsync(WAITING_NOTICE_MS);
+    fixture.detectChanges();
+    const after = host.querySelector('[data-loader="sprout"]');
+    expect(after).toBe(before);
+    expect(after?.querySelector('p[role=status]')?.textContent).toContain('Waiting for the tour service');
+  });
+
   it('never shows the waiting line when the answer beats the notice', async () => {
     vi.useFakeTimers();
     const fixture = mount();

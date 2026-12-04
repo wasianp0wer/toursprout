@@ -1,11 +1,12 @@
 /* The page colour is painted here, not left to `body`. The tokens live on this
    host element (see ViewerPage), so the host is the only thing that can read
-   `--paper`; `body` keeps its literal for the editor and welcome screen and is
-   simply never visible behind the viewer. `min-height` rather than `height`
-   because below the 900px breakpoint `.layout` is `height: auto` and the
-   stacked content can run longer than the viewport, or shorter, and either way
-   the colour has to reach the bottom. `color` is here for the same reason:
-   `body`'s light text would be unreadable on a light paper.
+   `--paper`; `body` only holds the boot colour (`--boot-paper`, written onto
+   the published html tag) until the viewer mounts, and is then never visible
+   behind it. `min-height` rather than `height` because below the 900px
+   breakpoint `.layout` is `height: auto` and the stacked content can run
+   longer than the viewport, or shorter, and either way the colour has to reach
+   the bottom. `color` is here for the same reason: `body`'s light text is for
+   the dark fallback and would be unreadable on a light paper.
 
    `font-size` is here so text with no size of its own (the overlay prose, the
    stop summary, the Prev/Next labels) follows the type scale instead of
