@@ -5,7 +5,7 @@ import {
 import { SessionApi } from '../core/session-api';
 
 /** What the author's browser calls the archive it saves. */
-const BUNDLE_NAME = 'tour.zip';
+const BUNDLE_NAME = 'tour.tsp';
 
 /** How long an object URL is left alive after the download is handed over.
  * Long enough for the browser to have read the whole archive; see
@@ -22,7 +22,7 @@ const REVOKE_DELAY_MS = 1000;
  * cold close until the author has either taken the bundle or said in so many
  * words that they do not want it.
  *
- * *Download tour.zip* fetches the archive as a blob rather than linking to
+ * *Download tour.tsp* fetches the archive as a blob rather than linking to
  * it. An `<a download>` click (which is what the top bar's own Export link
  * is, and stays) tells the page nothing: it cannot know whether the author
  * ended up with a file, and nothing can report the archive's size without
