@@ -7,7 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from app.publish import PublishError, build_site, mark_published, set_icon, set_title
+from app.publish import (
+    PublishError,
+    build_site,
+    mark_published,
+    set_boot_colours,
+    set_icon,
+    set_title,
+)
 from app.session import Session
 
 
@@ -218,3 +225,44 @@ def test_the_published_index_is_titled_after_the_tour(ready):
 def test_the_real_index_html_has_a_title_set_title_replaces():
     src = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "index.html").read_text()
     assert "<title>x</title>" in set_title(src, "x")
+
+
+def _published_index(out: Path) -> str:
+    with zipfile.ZipFile(out) as zf:
+        return zf.read("index.html").decode()
+
+
+def test_boot_colours_are_written_onto_the_html_tag(ready):
+    session, dist, out = ready
+    build_site(session.path, dist, out, boot_colours=("#101820", "#c0392b", "#7f8c8d"))
+    tag = re.search(r"<html\b[^>]*>", _published_index(out)).group(0)
+    assert "--boot-paper: #101820" in tag
+    assert "--boot-accent: #c0392b" in tag
+    assert "--boot-muted: #7f8c8d" in tag
+    assert "data-published" in tag
+
+
+def test_boot_colours_append_to_an_existing_style():
+    html = '<html lang="en" style="color: red"><head></head></html>'
+    tag = re.search(r"<html\b[^>]*>", set_boot_colours(html, "#000000", "#111111", "#222222")).group(0)
+    assert tag.count("style=") == 1
+    assert 'style="color: red; --boot-paper: #000000;' in tag
+
+
+@pytest.mark.parametrize(
+    "bad", ["red", "#FFF", "#12345g", "#123456;x:y", '"><script>'],
+)
+def test_a_malformed_boot_colour_drops_all_three(ready, bad):
+    session, dist, out = ready
+    for slot in range(3):
+        colours = ["#101820", "#c0392b", "#7f8c8d"]
+        colours[slot] = bad
+        build_site(session.path, dist, out, boot_colours=tuple(colours))
+        assert "--boot-" not in _published_index(out)
+        assert "<script>" not in _published_index(out)
+
+
+def test_publishing_without_boot_colours_adds_no_style(ready):
+    session, dist, out = ready
+    build_site(session.path, dist, out)
+    assert "style" not in _published_index(out)
