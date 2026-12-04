@@ -17,10 +17,10 @@ The editor has four parts:
 Above the list are three buttons. Point at one and a row of smaller buttons
 opens beside it; point at any of those to see its name.
 
-- The **+** button holds **Add stop**, **Add text overlay**, **Add image**,
+- The **+** button holds your options for adding facets to a stop: **Add stop**, **Add text overlay**, **Add image**,
   **Add audio** and **Record audio**.
-- The arrow pointing down holds **Import from Omeka**.
-- The pencil holds **Move stop up**, **Move stop down** and **Delete**.
+- The arrow pointing down holds options for importing data: currently, the only option is to **Import from Omeka**.
+- The pencil holds your editing options: **Move stop up**, **Move stop down** and **Delete**.
 
 ## Add a stop
 
@@ -81,8 +81,10 @@ The first time you add an image, a recording or a note, the editor asks:
    "CC BY 4.0", or "All rights reserved").
 2. Click **Continue**.
 
-It asks only once per tour, and uses the answer for everything you add after.
-You can still change the credit of any single item later.
+It asks only once per tour, and uses the answer as a default for everything you add after.
+You can still change the credit of any single item later. Make sure before you publish that
+your credits are correct; these credits will appear on your published site and ensure that
+your published site maintains credit and copyright compliance.
 
 ## Record narration
 
@@ -94,11 +96,8 @@ You can still change the credit of any single item later.
    instead, click **Discard**.
 
 The recording appears under the stop as an audio item. Click it to play it
-back.
-
-If the browser cannot reach your microphone, the editor shows a message
-saying why. If you see a yellow note about Safari, you can ignore it unless
-you expect people to view your tour in Safari.
+back. If the browser cannot reach your microphone, the editor will show a message
+saying why.
 
 ## Add an audio file
 
