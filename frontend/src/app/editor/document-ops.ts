@@ -83,9 +83,19 @@ export function renumberStops(stops: Stop[]): Stop[] {
   return stops.map((s, i) => ({ ...s, order: i + 1 }));
 }
 
+/**
+ * The stops in `order` sequence (what the outline shows), as a new array. A
+ * loaded document need not list its stops in order, so anything that renumbers
+ * must sort first or renumberStops would impose the array's order instead.
+ */
+function inOrder(stops: readonly Stop[]): Stop[] {
+  return [...stops].sort((a, b) => a.order - b.order);
+}
+
 export function addStop(tour: Tour, title: string, at?: { lng: number; lat: number } | null): Tour {
   const id = uniqueId(slugify(title), allIds(tour));
-  const last = tour.stops[tour.stops.length - 1];
+  const ordered = inOrder(tour.stops);
+  const last = ordered[ordered.length - 1];
   const stop: Stop = {
     id, order: tour.stops.length + 1, title,
     summary: PLACEHOLDER_SUMMARY,
@@ -99,20 +109,18 @@ export function addStop(tour: Tour, title: string, at?: { lng: number; lat: numb
       : { provider: 'mapillary', imageId: '0', bearing: 0, cachedMediaId: null },
     overlays: [],
   };
-  return { ...tour, stops: renumberStops([...tour.stops, stop]) };
+  return { ...tour, stops: renumberStops([...ordered, stop]) };
 }
 
 export function deleteStop(tour: Tour, stopId: string): Tour {
-  const remaining = tour.stops.filter((s) => s.id !== stopId);
+  const remaining = inOrder(tour.stops).filter((s) => s.id !== stopId);
   if (remaining.length === 0) throw new LastStopError();
   return { ...tour, stops: renumberStops(remaining) };
 }
 
 export function moveStop(tour: Tour, stopId: string, delta: number): Tour {
-  // Move within `order` sequence (what the outline shows), not array position:
-  // a loaded document need not list its stops in order. Sorting first also
-  // brings the array back in line with renumberStops' array-index invariant.
-  const stops = [...tour.stops].sort((a, b) => a.order - b.order);
+  // Move within `order` sequence, not array position (see inOrder).
+  const stops = inOrder(tour.stops);
   const from = stops.findIndex((s) => s.id === stopId);
   if (from < 0) return tour;
   const to = from + delta;

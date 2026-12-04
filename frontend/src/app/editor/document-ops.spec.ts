@@ -82,6 +82,20 @@ describe('stop ordering', () => {
       expect(byOrder(moveStop(shuffled(), 'a', -1))).toEqual(['a', 'b', 'c']);
       expect(byOrder(moveStop(shuffled(), 'c', 1))).toEqual(['a', 'b', 'c']);
     });
+
+    it('deletes without reshuffling the stops that remain', () => {
+      const out = deleteStop(shuffled(), 'a');
+      expect(byOrder(out)).toEqual(['b', 'c']);
+      expect(out.stops.map((s) => [s.id, s.order])).toEqual([['b', 1], ['c', 2]]);
+    });
+
+    it('adds at the end of the order sequence without reshuffling the others', () => {
+      const out = addStop(shuffled(), 'New');
+      expect(byOrder(out)).toEqual(['a', 'b', 'c', 'new']);
+      expect(out.stops.map((s) => s.order)).toEqual([1, 2, 3, 4]);
+      // "The previous stop" is the last one in order, not the last in the array.
+      expect(out.stops.find((s) => s.id === 'new')!.panorama.imageId).toBe('img-3');
+    });
   });
 
   it('deletes a stop and renumbers', () => {
