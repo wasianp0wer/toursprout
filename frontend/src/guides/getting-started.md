@@ -1,15 +1,16 @@
 # Getting started
 
-Toursprout builds walking tours. A tour is a series of stops on a map. At each
-stop a visitor stands in a street-level view of the place, and can see old
-photographs set into that view, read what you wrote, and hear your narration.
-You build it in your web browser, with nothing to install. When it is ready,
-Toursprout makes a small website you can put online.
+Toursprout is a digital humanities tool for building tours of a specific place using street data.
+A tour is a series of stops on a map: at each stop a visitor stands in a street-level view of the place, can
+photographs set into that view, read text that you wrote, and listen to audio files, whether that be narration or music.
+Each of these elements can be attached to a specific place on the map
+You can build it in your web browser, no installation. When it is ready,
+Toursprout helps you publish a website you can put online.
 
-This guide shows you a finished tour, gets your own tour started, and explains
+This guide shows you a finished tour, helps you get your own tour started, and explains
 the few things worth knowing before you begin.
 
-## Look at a finished tour first
+## An example tour
 
 The welcome page offers an example tour of Old Town Fairfax, Virginia. It is
 the quickest way to see what a tour can hold.
@@ -23,12 +24,12 @@ the quickest way to see what a tour can hold.
 
 The example is your own copy, so nothing you change in it affects anyone else.
 When you have finished looking, close it (see [Close a tour](/guides?guide=publishing-your-tour))
-to get back to the welcome page. You will not need to keep it.
+to get back to the welcome page. When prompted, you do not need to keep it unless you want to make your own changes.
 
 ## Start an empty tour
 
 1. On the welcome page, type a title in the box next to **Start an empty
-   tour**. You can change it later.
+   tour**. If you're not sure what your tour's title should be yet, not to worry - you can change it later.
 2. Click **Start**.
 
 The editor opens with one stop, called "First stop". It has no place yet: the
@@ -37,17 +38,17 @@ how to put it on the map.
 
 ## Bring in a tour you already have
 
-A tour you exported from Toursprout is a single file ending in `.tsp` (a
+A tour exported from Toursprout is a single file ending in `.tsp` (a
 Toursprout file). It holds the whole tour, photographs and recordings
 included, and it is the file to keep and to bring back in. It is not the same
-as a published website: **Publish site** makes that, as a separate download
-([Publishing your tour](/guides?guide=publishing-your-tour) explains both).
+as a published website: **Publish site** bundles your tour as a static site in a separate download
+(if you're interested, see the guide for [Publishing your tour](/guides?guide=publishing-your-tour)).
 
 1. Open the welcome page. (If a tour is open, close it first.)
 2. Drag the `.tsp` file onto the area that says **Drag a tour here**.
    If you would rather pick it from a list, click **choose files** in that
    area instead and choose the file.
-3. The page says "Opening…", then the editor opens with your tour.
+3. The editor will open with your tour.
 
 If you have a tour as a `tour.json` file beside its `media` folder, drag both
 onto the same area together, or click **choose a folder** and pick the folder
@@ -55,10 +56,10 @@ that holds them.
 
 ## Your changes save themselves
 
-There is no Save button. When you change something, the top of the editor
-says **Unsaved changes**, and a moment later **All changes saved**.
+Your changes save automatically. To verify this, you can check at the top of the editor, where it will either say
+says **Unsaved changes** (waiting to autosave) or **All changes saved** (changes successfully saved).
 
-## Write down your recovery key
+## Protecting your tour
 
 When a tour is open, the top of the editor shows a **Recovery key**: sixteen
 letters and numbers, with a **Copy** button beside it.
@@ -71,7 +72,7 @@ computer, or use a private window.
 2. Paste the key somewhere safe: an email to yourself will do. Or write it on
    paper.
 
-Treat the key like a password: anyone who has it can open your tour.
+Your key is like a password: anyone who has it can open your tour.
 
 ## Get back to your tour with the key
 
@@ -84,9 +85,8 @@ This works only when no tour is open in that browser. If an old browser still
 has the tour open, close that tab: otherwise both are editing the same tour,
 and whichever saves last wins.
 
-## Use one tab for your tour
+## Saving your tour
 
-Keep your tour open in one browser tab. Two tabs editing the same tour do not
-see each other's changes, and whichever saves last wins. The **Guides** link at
-the top of the editor opens these guides in a new tab, so reading them never
-gets in the way.
+Clicking "save file" in the editor will download your tour's .tsp file, which can
+also be used to reinstate that tour's data at that point in time, or to share it with
+a collaborator.

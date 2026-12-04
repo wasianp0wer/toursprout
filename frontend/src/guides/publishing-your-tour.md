@@ -40,11 +40,31 @@ for three months is removed from the server.
 
 1. Click **Publish site** at the top of the editor.
 2. Your browser downloads a file named after your tour, ending in `-site.zip`.
-3. Unzip it. Upload the folder's contents to your web host, as you would any
-   other website.
+3. Upload it to your web host, as you would any other website. If your host
+   uses cPanel, follow the steps below.
 
 The site needs nothing from Toursprout once it is online. If you change the
 tour later, publish it again and upload the new copy in place of the old.
+
+### Put the site online with cPanel
+
+Many hosts, such as Reclaim Hosting, give you a control panel called cPanel.
+These steps put your tour in its own folder on your website.
+
+1. Log in to cPanel from your hosting provider's website.
+2. Under **Tools**, click **File Manager**.
+3. You see a list of folders. Double-click **public_html**.
+4. Click **Upload**.
+5. Drag your `-site.zip` file into the uploader. Make sure it is the `.zip`
+   from **Publish site**, not the `.tsp` from **Export bundle**.
+6. Go back to the File Manager. Right-click your `.zip` and click **Extract**.
+   After `public_html/`, type a name for the folder your tour will live in,
+   with no spaces (for example, `walking-tour`). Then click **Extract Files**.
+7. Check your work: visit your website followed by the folder name, for
+   example `example.com/walking-tour`, and make sure the tour opens and works.
+
+To update the tour later, upload the new `.zip` and extract it into the same
+folder, replacing the old files.
 
 ## Close a tour
 

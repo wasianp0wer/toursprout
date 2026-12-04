@@ -9,66 +9,35 @@ today.
 
 1. Click the stop the photograph belongs to.
 2. Point at the **+** button above the list and click **Add image**.
-3. Choose the file. JPEG, PNG and WebP pictures all work. A very large file is
-   refused with a message; a smaller copy of the same picture will do.
+3. Choose the file. JPEG, PNG and WebP pictures all work. If your file is too large,
+   you may need to upload a smaller copy.
 
-The editor says "Uploading…", then the photograph appears under the stop. The
+The photograph will appear under the stop. The
 first time you add anything, the editor asks who made the work and under what
-licence ([Stops and narration](/guides?guide=stops-and-narration) explains
-this).
-
-## Use a photograph from the Library of Congress
-
-Find the picture on the Library of Congress's own website, in another tab:
-
-1. Go to **loc.gov**, search, and open the item you want.
-2. Download the image as a **JPEG**. A moderate size is plenty.
-3. Back in the editor, add it as in "Add a photograph from your computer",
-   above.
-
-Then credit it by hand, as below: the editor does not fill anything in from
-loc.gov.
-
-## Credit the photograph
-
-Click the photograph in the list. Its boxes appear below the list. Take what
-you need from the item's page:
-
-- **Title:** the item's title.
-- **Credit:** the photographer or creator, and the collection, for example
-  "Name, Library of Congress".
-- **Body:** everything else a reader needs: the date, the call number or a link
-  back to the item's page, and the **rights statement exactly as the record
-  gives it**.
-
-Put the rights statement in **Body** even if you gave a licence when the editor
-first asked. That licence is the same for everything you add.
+licence ([Stops and narration](/guides?guide=stops-and-narration) explains why the editor asks for this).
 
 ## Import from Omeka
 
 If your photographs or recordings are already on an Omeka Classic site, the
 editor can bring them in for you, credit and all.
 
-1. Click the stop they belong to.
+1. Click the stop you want the imported item to belong to.
 2. Point at the arrow button above the list (the second one) and click
    **Import from Omeka**. A panel opens.
-3. Type the site's address under **Site** (the editor remembers it), a word to
-   look for under **Find**, and click **Search**.
+3. Type the site's address under **Site**, a your search term under **Find**, and click **Search**.
 4. Click an item to see its files, then click **Add to this stop** beside the
    one you want.
 
-It appears under the stop with the item's title, description, creator and
-rights already filled in. Close the panel with the **×** in its corner.
+The selected file should appear under the stop with the item's title, description, creator and
+rights already filled in from Omeka's data.
 
-Some things to know:
+Some common issues with Omeka imports:
 
-- **The site's API must be turned on.** If it is not, the editor says so.
-  Someone with an administrator login turns it on in the Omeka admin under
-  **Settings → API**.
+- **The site's API must be turned on.** A warning message will appear if you try to search
+  an Omeka site without a public API. This must be enabled by the Omeka site's admin under **Settings → API**.
 - **Only public items show up.** An item the site keeps private does not
   appear in a search.
-- **Images come in as Omeka's large JPEG**, not the original upload. That is
-  plenty for a tour.
+- **Images come in as Omeka's large JPEG**, not the original upload, to ensure the files do not grow too large.
 - **If the item states no rights,** the editor asks for the licence you are
   adding it under, and **Add to this stop** stays greyed out until you type
   one.
@@ -106,4 +75,4 @@ With the photograph selected:
   back.
 
 The exact figures are in the boxes below the list, if you would rather type
-them.
+them or have two photos with the exact same alignment.
