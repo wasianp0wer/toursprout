@@ -14,8 +14,9 @@ import { InWorldRenderer } from './in-world-renderer';
 import type { MarkerColours } from '../core/theme';
 
 /**
- * Nocturne's values, and what the editor sees: the editor never calls
- * setMarkerColours, so these stay in force there.
+ * Nocturne's values: in force until setMarkerColours is called. The viewer
+ * sets the tour's colours and the editor sets EDITOR_MARKER_COLOURS
+ * (edit-panorama-pane.ts), so these show only before either does.
  */
 const DEFAULT_MARKER_COLOURS: MarkerColours = {
   accent: '#e8b04b',

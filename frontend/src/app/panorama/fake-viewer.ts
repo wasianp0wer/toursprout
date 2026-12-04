@@ -15,7 +15,7 @@ export class FakeViewer implements PanoramaViewer {
   markers: OverlayMarker[][] = [];
   /** Each setMarkers call with the colours in force at that moment, to pin effect order. */
   markerCalls: { markers: OverlayMarker[]; colours: MarkerColours | null }[] = [];
-  /** The last colours set; null until called, which is what the editor must stay at. */
+  /** The last colours set; null until called. */
   markerColours: MarkerColours | null = null;
   inWorldPlacements: InWorldPlacement[][] = [];
   opacity: Record<string, number> | null = null;
