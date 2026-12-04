@@ -211,14 +211,29 @@ def test_export_then_import_round_trips(client):
     client.post("/api/session/new", json={"title": "Exported"})
     blob = client.get("/api/session/export")
     assert blob.status_code == 200
-    assert blob.headers["content-type"] == "application/zip"
+    assert blob.headers["content-type"] == "application/octet-stream"
+    disposition = blob.headers["content-disposition"]
+    assert 'filename="' in disposition and disposition.endswith('.tsp"')
 
     # Already exported, so discarding what's open now is safe; force says so.
     # Twice over now: `new` takes it, and so does `import`, which refuses an
     # open tour for the same reason and in the same words.
     client.post("/api/session/new", json={"title": "Something Else", "force": True})
     r = client.post("/api/session/import",
-                    files={"file": ("t.zip", blob.content, "application/zip")},
+                    files={"file": ("t.tsp", blob.content, "application/octet-stream")},
+                    data={"force": "true"})
+    assert r.status_code == 200
+    assert client.get("/api/session").json()["title"] == "Exported"
+
+
+def test_a_zip_named_bundle_still_imports(client):
+    """The archive is unchanged; only the name is new. An export saved before
+    the rename (or renamed back by hand) must keep coming in."""
+    client.post("/api/session/new", json={"title": "Exported"})
+    blob = client.get("/api/session/export")
+    client.post("/api/session/new", json={"title": "Something Else", "force": True})
+    r = client.post("/api/session/import",
+                    files={"file": ("old.zip", blob.content, "application/zip")},
                     data={"force": "true"})
     assert r.status_code == 200
     assert client.get("/api/session").json()["title"] == "Exported"

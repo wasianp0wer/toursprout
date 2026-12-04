@@ -874,9 +874,13 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
             out = Path(tmp) / "tour.zip"
             write_bundle(session.path, out)
             data = out.read_bytes()
-        name = f"{session.tour().id}.zip"
+        # The archive is a zip, but it is named `.tsp` so it is not mistaken
+        # for *Publish site*'s `-site.zip`. Octet-stream rather than
+        # application/zip: a browser that sees a zip type may treat the file
+        # as one (Safari opens "safe" downloads and would unpack it).
+        name = f"{session.tour().id}.tsp"
         return Response(
-            content=data, media_type="application/zip",
+            content=data, media_type="application/octet-stream",
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
 
