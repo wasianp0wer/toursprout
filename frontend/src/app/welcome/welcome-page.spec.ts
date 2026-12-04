@@ -132,7 +132,9 @@ describe('WelcomePage', () => {
   }
 
   const FAIRFAX: ExampleSummary = {
-    id: 'fairfax-old-town', title: 'Old Town Fairfax', description: 'Six stops',
+    id: 'fairfax-old-town',
+    title: 'Old Town Fairfax',
+    description: 'Six stops',
   };
 
   it('offers a button per example and opens one', async () => {
@@ -205,7 +207,7 @@ describe('WelcomePage', () => {
     expect(navigate).toHaveBeenCalledWith(['/edit']);
   });
 
-  it('shows the backend\'s refusal of a recovery key and stays put', async () => {
+  it("shows the backend's refusal of a recovery key and stays put", async () => {
     await mount([]);
 
     const input = q('[data-recovery-key-input]') as HTMLInputElement;
@@ -214,9 +216,12 @@ describe('WelcomePage', () => {
     q('[data-reattach]')!.click();
     await settle();
 
-    http.expectOne('/api/session/reattach').flush(
-      { detail: 'there is no tour with that recovery key' },
-      { status: 404, statusText: 'Not Found' });
+    http
+      .expectOne('/api/session/reattach')
+      .flush(
+        { detail: 'there is no tour with that recovery key' },
+        { status: 404, statusText: 'Not Found' },
+      );
     await settle();
 
     expect(q('[data-error]')?.textContent).toContain('there is no tour with that recovery key');
@@ -255,9 +260,11 @@ describe('WelcomePage', () => {
   it('names the .tsp when two bundles are dropped together', () => {
     const file = (rel: string) => ({ rel, file: new File(['z'], rel) });
     expect(sortDrop([file('a.tsp'), file('b.tsp')]).problem).toBe(
-      'A packaged bundle has to be dropped on its own. Drop just the .tsp.');
+      'A packaged bundle has to be dropped on its own. Drop just the .tsp.',
+    );
     expect(sortDrop([file('a.zip'), file('b.zip')]).problem).toBe(
-      'A packaged bundle has to be dropped on its own. Drop just the .zip.');
+      'A packaged bundle has to be dropped on its own. Drop just the .zip.',
+    );
   });
 
   it('still imports a drop with a stray .tsp export sitting in it', () => {
@@ -300,10 +307,12 @@ describe('WelcomePage', () => {
   it('walks a dropped folder through its entries', async () => {
     await mount([]);
 
-    await drop(entryTransfer([
-      fileEntry('tour.json'),
-      dirEntry('media', [dirEntry('pano', [fileEntry('p.jpg')]), fileEntry('court.jpg')]),
-    ]));
+    await drop(
+      entryTransfer([
+        fileEntry('tour.json'),
+        dirEntry('media', [dirEntry('pano', [fileEntry('p.jpg')]), fileEntry('court.jpg')]),
+      ]),
+    );
 
     const req = http.expectOne('/api/session/import-files');
     const names = (req.request.body as FormData).getAll('files').map((f) => (f as File).name);
@@ -328,9 +337,9 @@ describe('WelcomePage', () => {
     // a notice and the whole drop is lost.
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('tour.json'), filed('media/court.jpg'), filed('media/manifest.json'),
-    ]));
+    await drop(
+      fileTransfer([filed('tour.json'), filed('media/court.jpg'), filed('media/manifest.json')]),
+    );
 
     const req = http.expectOne('/api/session/import-files');
     const names = (req.request.body as FormData).getAll('files').map((f) => (f as File).name);
@@ -436,9 +445,9 @@ describe('WelcomePage', () => {
     // Same failure as manifest.json, different filename.
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('tour.json'), filed('media/court.jpg'), filed('media/._court.jpg'),
-    ]));
+    await drop(
+      fileTransfer([filed('tour.json'), filed('media/court.jpg'), filed('media/._court.jpg')]),
+    );
 
     const req = http.expectOne('/api/session/import-files');
     const names = (req.request.body as FormData).getAll('files').map((f) => (f as File).name);
@@ -453,9 +462,13 @@ describe('WelcomePage', () => {
   it('skips a file inside a dot-prefixed directory', async () => {
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('tour.json'), filed('media/court.jpg'), filed('media/.thumbs/court.jpg'),
-    ]));
+    await drop(
+      fileTransfer([
+        filed('tour.json'),
+        filed('media/court.jpg'),
+        filed('media/.thumbs/court.jpg'),
+      ]),
+    );
 
     const req = http.expectOne('/api/session/import-files');
     const names = (req.request.body as FormData).getAll('files').map((f) => (f as File).name);
@@ -466,9 +479,13 @@ describe('WelcomePage', () => {
   it('refuses a drop holding two tours rather than letting the server refuse it', async () => {
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('clifton/tour.json'), filed('fairfax/tour.json'), filed('fairfax/media/court.jpg'),
-    ]));
+    await drop(
+      fileTransfer([
+        filed('clifton/tour.json'),
+        filed('fairfax/tour.json'),
+        filed('fairfax/media/court.jpg'),
+      ]),
+    );
 
     http.expectNone('/api/session/import-files');
     expect(q('[data-error]')?.textContent).toMatch(/more than one tour\.json/i);
@@ -480,9 +497,13 @@ describe('WelcomePage', () => {
     // place in the bundle, and `stage_loose_bundle` refuses the lot.
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('tour.json'), filed('media/court.jpg'), filed('fairfax/media/court.jpg'),
-    ]));
+    await drop(
+      fileTransfer([
+        filed('tour.json'),
+        filed('media/court.jpg'),
+        filed('fairfax/media/court.jpg'),
+      ]),
+    );
 
     http.expectNone('/api/session/import-files');
     expect(q('[data-error]')?.textContent).toContain('media/court.jpg');
@@ -496,9 +517,7 @@ describe('WelcomePage', () => {
     // tour.json" — which reads as though it lost the files.
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('fairfax-old-town.json'), filed('media/court.jpg'),
-    ]));
+    await drop(fileTransfer([filed('fairfax-old-town.json'), filed('media/court.jpg')]));
 
     http.expectNone('/api/session/import-files');
     expect(q('[data-error]')?.textContent).toContain('fairfax-old-town.json');
@@ -527,7 +546,9 @@ describe('WelcomePage', () => {
     // screen simply doing nothing, which is the worst failure on offer.
     await mount([]);
     const loop: Record<string, unknown> = {
-      isFile: false, isDirectory: true, name: 'media',
+      isFile: false,
+      isDirectory: true,
+      name: 'media',
     };
     loop['createReader'] = () => {
       let next = 0;
@@ -621,9 +642,7 @@ describe('WelcomePage', () => {
     // supported way in.
     await mount([]);
 
-    await drop(fileTransfer([
-      new File(['z'], 'tour.zip'), new File(['r'], 'readme.txt'),
-    ]));
+    await drop(fileTransfer([new File(['z'], 'tour.zip'), new File(['r'], 'readme.txt')]));
 
     http.expectNone('/api/session/import');
     http.expectNone('/api/session/import-files');
@@ -646,9 +665,7 @@ describe('WelcomePage', () => {
     // working folder is an ordinary thing to do, and that drop imports.
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('tour.json'), filed('media/court.jpg'), filed('backup.zip'),
-    ]));
+    await drop(fileTransfer([filed('tour.json'), filed('media/court.jpg'), filed('backup.zip')]));
 
     const req = http.expectOne('/api/session/import-files');
     const names = (req.request.body as FormData).getAll('files').map((f) => (f as File).name);
@@ -664,9 +681,9 @@ describe('WelcomePage', () => {
     // being told something untrue about their own file.
     await mount([]);
 
-    await drop(fileTransfer([
-      filed('tour.json'), filed('media/court.jpg'), filed('media/._court.jpg'),
-    ]));
+    await drop(
+      fileTransfer([filed('tour.json'), filed('media/court.jpg'), filed('media/._court.jpg')]),
+    );
 
     http.expectOne('/api/session/import-files');
     const notice = q('[data-skipped]')?.textContent ?? '';
@@ -679,9 +696,12 @@ describe('WelcomePage', () => {
 
     q('[data-example="fairfax-old-town"]')!.click();
     await settle();
-    http.expectOne('/api/session/examples/fairfax-old-town').flush(
-      { detail: 'a tour is already open; close it first' },
-      { status: 409, statusText: 'Conflict' });
+    http
+      .expectOne('/api/session/examples/fairfax-old-town')
+      .flush(
+        { detail: 'a tour is already open; close it first' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await settle();
 
     expect(q('[data-error]')?.textContent).toContain('a tour is already open; close it first');
@@ -694,8 +714,9 @@ describe('WelcomePage', () => {
 
     q('[data-new-tour]')!.click();
     await settle();
-    http.expectOne('/api/session/new').flush(
-      { detail: 'a tour is already open' }, { status: 409, statusText: 'Conflict' });
+    http
+      .expectOne('/api/session/new')
+      .flush({ detail: 'a tour is already open' }, { status: 409, statusText: 'Conflict' });
     await settle();
 
     expect(q('[data-error]')?.textContent).toContain('a tour is already open');
@@ -706,8 +727,9 @@ describe('WelcomePage', () => {
     await mount([]);
 
     await drop(fileTransfer([new File(['z'], 'junk.zip')]));
-    http.expectOne('/api/session/import').flush(
-      { detail: 'that .zip has no tour.json' }, { status: 400, statusText: 'Bad Request' });
+    http
+      .expectOne('/api/session/import')
+      .flush({ detail: 'that .zip has no tour.json' }, { status: 400, statusText: 'Bad Request' });
     await settle();
 
     // Verbatim: three tasks' worth of effort went into these messages, and a
@@ -765,9 +787,12 @@ describe('WelcomePage', () => {
 
   it('labels the rows, offering a finished tour only when there is one', async () => {
     await mount([FAIRFAX]);
-    const labels = () => [...el.querySelectorAll('[data-row-label]')].map((l) => l.textContent?.trim());
+    const labels = () =>
+      [...el.querySelectorAll('[data-row-label]')].map((l) => l.textContent?.trim());
     expect(labels()).toEqual(['Start an empty tour', 'Recover a tour', 'See a finished tour']);
-    expect(q('[data-example="fairfax-old-town"]')?.textContent).toMatch(/Old Town Fairfax\s*open →/);
+    expect(q('[data-example="fairfax-old-town"]')?.textContent).toMatch(
+      /Old Town Fairfax\s*Open →/,
+    );
   });
 
   it('leaves the finished-tour row out when there are no examples', async () => {
@@ -784,8 +809,9 @@ describe('WelcomePage', () => {
     expect(before.length).toBe(2);
 
     await drop(fileTransfer([new File(['z'], 'junk.zip')]));
-    http.expectOne('/api/session/import').flush(
-      { detail: 'that .zip has no tour.json' }, { status: 400, statusText: 'Bad Request' });
+    http
+      .expectOne('/api/session/import')
+      .flush({ detail: 'that .zip has no tour.json' }, { status: 400, statusText: 'Bad Request' });
     await settle();
 
     expect(q('[data-error]')).toBeTruthy();
