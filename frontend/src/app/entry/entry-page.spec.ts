@@ -1,4 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -167,5 +169,23 @@ describe('EntryPage', () => {
     expect(host.querySelector('app-welcome-page')).toBeTruthy();
     // Proof it is the real screen: it asks for examples as soon as it mounts.
     http.expectOne('/api/session/examples').flush({ examples: [] });
+  });
+});
+
+/**
+ * Grey-map guard. jsdom computes no layout, so this reads the CSS as text: a
+ * hidden viewer must keep its layout box (`visibility`, never `display: none`),
+ * or Leaflet measures a 0x0 container and nothing recovers it after the reveal.
+ * See docs/ARCHITECTURE.md, "Hidden means `visibility`, never `display`".
+ */
+describe('entry-page.css', () => {
+  it('hides the probing viewer without taking away its layout box', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/entry/entry-page.css'), 'utf8');
+    const rule = css.slice(css.indexOf('.viewer-slot[hidden]'));
+    const declarations = rule.slice(0, rule.indexOf('}'));
+
+    expect(declarations).not.toMatch(/display:\s*none/);
+    expect(declarations).toMatch(/display:\s*block/);
+    expect(declarations).toMatch(/visibility:\s*hidden/);
   });
 });
