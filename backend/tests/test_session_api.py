@@ -470,6 +470,30 @@ def test_publish_without_a_build_is_a_409(client):
     assert "make build" in r.json()["detail"]
 
 
+def test_publish_writes_the_boot_colours_it_is_given(client_with_frontend):
+    client_with_frontend.post("/api/session/new", json={"title": "My Tour"})
+    r = client_with_frontend.get(
+        "/api/session/publish",
+        params={"paper": "#101820", "accent": "#c0392b", "muted": "#7f8c8d"},
+    )
+    assert r.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
+        index = zf.read("index.html").decode()
+    assert "--boot-paper: #101820" in index
+    assert "--boot-accent: #c0392b" in index
+    assert "--boot-muted: #7f8c8d" in index
+
+
+def test_publish_with_only_some_boot_colours_writes_none(client_with_frontend):
+    client_with_frontend.post("/api/session/new", json={"title": "My Tour"})
+    r = client_with_frontend.get(
+        "/api/session/publish", params={"paper": "#101820", "accent": "#c0392b"},
+    )
+    assert r.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
+        assert "--boot-" not in zf.read("index.html").decode()
+
+
 @pytest.fixture
 def media_dir(client_with_frontend, tmp_path):
     """Opens a session and returns (client, its media directory).

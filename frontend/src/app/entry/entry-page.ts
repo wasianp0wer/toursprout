@@ -2,14 +2,15 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { SproutLoader } from '../core/sprout-loader';
 import { SessionApi, type SessionSummary } from '../core/session-api';
 import { ViewerPage } from '../viewer/viewer-page';
 import { WelcomePage } from '../welcome/welcome-page';
 
 /**
- * How long an unmarked page waits before it says so. The line is
+ * How long an unmarked page waits before it says so. The notice is
  * information, not a decision: the viewer stays hidden, nothing navigates,
- * and the line goes when the answer comes. There is deliberately no deadline
+ * and the loader goes when the answer comes. There is deliberately no deadline
  * anywhere on this page — the deployed authoring host has been measured
  * answering `/api/session` in 12–14 s usually and once in 73.2 s, so any
  * deadline misroutes an author eventually, and an unmarked page *is* the
@@ -59,7 +60,7 @@ export function isPublishedPage(doc: Document): boolean {
   // is what lets the compiler turn this static import into a dynamic one
   // and give the welcome screen its own chunk. Using it anywhere outside
   // that block would silently pull it into the eager bundle.
-  imports: [ViewerPage, WelcomePage],
+  imports: [ViewerPage, WelcomePage, SproutLoader],
   templateUrl: './entry-page.html',
   styleUrl: './entry-page.css',
 })
@@ -82,7 +83,7 @@ export class EntryPage {
   protected readonly brokenStatus = signal(0);
 
   /** Whether the probe has been outstanding for `WAITING_NOTICE_MS`. Shown
-   * as a line of text and read by nothing else: it decides nothing. */
+   * as the sprout loader's label and read by nothing else: it decides nothing. */
   protected readonly waiting = signal(false);
 
   /** Whether this component is still the page. See `probe()`. */

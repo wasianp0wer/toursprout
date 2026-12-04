@@ -129,7 +129,7 @@ deadline — before deciding anything:
 | Unmarked, `{"open": true, …}` | Navigate to `/edit`. |
 | Unmarked, `{"open": false}` | Render the welcome screen, its own lazy chunk. |
 | Unmarked, any other 4xx, or any 5xx | **Broken.** Show "The tour service answered with an error (524). Reload to try again." with the status in it. The viewer is not shown, nothing navigates, nothing retries. |
-| Unmarked, no answer yet | Nothing is decided and the viewer stays hidden. After `WAITING_NOTICE_MS` (5 s) a line says "Waiting for the tour service…"; it is information only, and goes when the answer comes or the page is left. |
+| Unmarked, no answer yet | Nothing is decided and the viewer stays hidden. A wordless sprout loader is on screen from the first frame, and after `WAITING_NOTICE_MS` (5 s) it takes the label "Waiting for the tour service…" in place; it is information only, and goes when the answer comes or the page is left. |
 
 The design has had three forms, and the earlier ones are worth knowing
 because each failed for a reason that is still true. The first was one
@@ -347,21 +347,34 @@ Points worth knowing before you touch any of it:
 <the working directory, <sessions_dir>/<sid>/…>              under tour-data/
 ```
 
-That is nearly all it is. Three things are done to the bytes. `mark_published`
+That is nearly all it is. Several things are done to the bytes. `mark_published`
 applies one text substitution to the zip's `index.html` (`data-published` on
 `<html>`, see "Routing: who is asking"), and every entry is written through
 one helper at mode 0644 with its mtime from the source, rather than copying the
 session directory's 0600 onto the public site. Neither is knowledge of the
 document: the substitution looks at one HTML tag and not at `tour.json`, and
-the mode is a property of the destination. The third is knowledge of the
-document, and the only one: when `tour.json` names an `icon`, `set_icon`
-rewrites the first `<link rel="icon">` in the zip's `index.html` to
-`tour-data/media/<id>` (the id HTML-escaped, since it comes from a document an
-author may have imported), so a browser finds the tour's icon with no script
-running. To know that, `build_site` migrates and validates `tour.json` through
-`Tour` without writing to the session, so `publish.py` now imports the schema
-after all (ADR 0009's amendment). With no icon the zip is byte-identical to
-what it was. The viewer sets the same link at runtime so Preview, which is the
+the mode is a property of the destination. Two are knowledge of the document.
+When `tour.json` names an `icon`, `set_icon` rewrites the first
+`<link rel="icon">` in the zip's `index.html` to `tour-data/media/<id>` (the id
+HTML-escaped, since it comes from a document an author may have imported), so a
+browser finds the tour's icon with no script running; and when it has a
+`title`, `set_title` replaces the first `<title>` with it (escaped), so the tab
+is named before any script runs. To know that, `build_site` migrates and
+validates `tour.json` through `Tour` without writing to the session, so
+`publish.py` now imports the schema after all (ADR 0009's amendment).
+
+The last is not read from the document at all. The route takes the tour's boot
+colours as the `paper`, `accent` and `muted` query parameters, which the editor
+fills from `resolveTheme` (the same resolution the viewer uses, so the loader
+and the tour agree), and `set_boot_colours` writes them as `--boot-paper`,
+`--boot-accent` and `--boot-muted` on the `<html>` tag, where the tour-icon
+loader and the page's first paint read them before the tour has loaded. The
+values land inside an attribute, so the check is all-or-nothing: each must be
+exactly a lowercase `#rrggbb`, and if any one is not, none is written. A
+publish with no colours, or a bad one, leaves the page on its dark fallback.
+So the zip is byte-identical to the unadorned one only when the tour has no
+icon and no title and the route is given no valid colours; the mark and the
+modes always apply. The viewer sets the same link at runtime so Preview, which is the
 authoring host's unmarked `dist/index.html`, shows the icon too; on a published
 site that is the same URL and changes nothing.
 

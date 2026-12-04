@@ -84,6 +84,13 @@ describe('ViewerPage', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Loading the tour');
+    expect(el.querySelector('[data-loader="icon"]')).toBeTruthy();
+    // The viewer's own tokens are set on this host, so the loader must read the
+    // boot colours first or it would paint the editor's defaults.
+    const css = readFileSync(join(process.cwd(), 'src/app/viewer/viewer-page.css'), 'utf8');
+    expect(css).toContain('var(--boot-accent, var(--accent))');
+    expect(css).toContain('var(--boot-muted, var(--muted))');
+    expect(css).toContain('var(--boot-paper, var(--paper))');
     http.expectOne('tour-data/config.json');
     http.expectOne('tour-data/tour.json');
   });
@@ -228,6 +235,17 @@ describe('ViewerPage', () => {
       expect(css).toMatch(/:host\s*\{[^}]*min-height:\s*100vh/);
     });
 
+    it('reads --boot-paper only in the loading state', () => {
+      // --boot-paper is inherited from <html> for the page's whole life, so
+      // on the loaded host it would beat a newer live --paper.
+      const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      const withBoot = [...bare.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+        .filter((m) => m[2].includes('--boot-paper'));
+      expect(withBoot.length).toBeGreaterThan(0);
+      for (const m of withBoot) expect(m[1].trim()).toMatch(/app-icon-loader$/);
+      expect(bare).toMatch(/app-icon-loader\s*\{[^}]*background:\s*var\(--boot-paper,\s*var\(--paper\)\)/);
+    });
+
     it('defines a grid for every layout name', () => {
       // A grid-template-areas inside the layout's own .layout block, so a
       // block that only nudged a border, or a mention in a comment, fails.
@@ -300,7 +318,9 @@ describe('ViewerPage', () => {
     it('names only tokens that cssVariablesFor emits', () => {
       // A var() nobody emits renders as nothing, silently: jsdom, lint and
       // the production build all let it through.
-      const known = new Set([...Object.keys(cssVariablesFor(resolveTheme(null))), '--type-scale']);
+      const known = new Set([...Object.keys(cssVariablesFor(resolveTheme(null))), '--type-scale',
+        // Written onto <html> by publishing, not by cssVariablesFor.
+        '--boot-paper', '--boot-accent', '--boot-muted']);
       for (const f of files) {
         const css = readFileSync(join(process.cwd(), f), 'utf8');
         for (const m of css.matchAll(/var\((--[\w-]+)/g)) {
@@ -319,9 +339,10 @@ describe('ViewerPage', () => {
     it('themes only the pin ring in styles.css, leaving the editor literals', () => {
       const css = readFileSync(join(process.cwd(), 'src/styles.css'), 'utf8');
       expect(css).toMatch(/\.stop-pin span\s*\{[^}]*border:\s*2px solid var\(--pin-ring\)/);
-      // Two body colours, plus the eleven --ed-* palette values the editor restyle
+      // Four body colours (white and ink, and the published page's dark
+      // fallback and text), plus the eleven --ed-* palette values the editor restyle
       // declares once in styles.css. Any other literal here is a stray.
-      expect(css.match(/#[0-9a-f]{3,8}\b/gi)?.length).toBe(13);
+      expect(css.match(/#[0-9a-f]{3,8}\b/gi)?.length).toBe(15);
     });
   });
 });

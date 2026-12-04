@@ -1,0 +1,66 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 100vh;
+}
+svg { display: block; }
+p {
+  margin: 0;
+  font: 0.95rem 'Libre Franklin', system-ui, sans-serif;
+  color: var(--loader-text, #6b6a66);
+}
+/* Not display:none, which would take the status out of the accessibility tree. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stem { fill: none; stroke: var(--loader-stem, #8c5e4b); stroke-width: 4; stroke-linecap: round; }
+.leaf { fill: var(--loader-leaf, #6cb04a); transform-box: view-box; }
+.leaf-a { transform-origin: 32px 36px; }
+.leaf-b { transform-origin: 32px 28px; }
+
+/* The default state is the grown sprout, so anything that does not animate
+   (reduced motion, or a browser without these features) still shows a whole
+   drawing rather than a bare stem. The stem's `pathLength="1"` lets one dash
+   unit stand for its full length whatever the path says. */
+@media (prefers-reduced-motion: no-preference) {
+  svg { animation: fade 1.8s ease-in-out infinite; }
+  .stem {
+    stroke-dasharray: 1 2;
+    animation: draw 1.8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite;
+  }
+  .leaf { transform: scale(0); }
+  .leaf-a { animation: unfold-a 1.8s cubic-bezier(0.3, 1.6, 0.5, 1) infinite; }
+  /* About 0.15s (8% of the cycle) behind the first. */
+  .leaf-b { animation: unfold-b 1.8s cubic-bezier(0.3, 1.6, 0.5, 1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  svg, .stem, .leaf { animation: none; }
+  .stem { stroke-dasharray: none; }
+  .leaf { transform: none; }
+}
+
+@keyframes draw {
+  0% { stroke-dashoffset: 1; }
+  33%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes unfold-a {
+  0%, 25% { transform: scale(0); }
+  47%, 100% { transform: scale(1); }
+}
+@keyframes unfold-b {
+  0%, 33% { transform: scale(0); }
+  55%, 100% { transform: scale(1); }
+}
+@keyframes fade {
+  0%, 78% { opacity: 1; }
+  100% { opacity: 0; }
+}
