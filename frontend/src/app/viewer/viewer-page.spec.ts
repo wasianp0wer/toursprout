@@ -319,8 +319,9 @@ describe('ViewerPage', () => {
     it('themes only the pin ring in styles.css, leaving the editor literals', () => {
       const css = readFileSync(join(process.cwd(), 'src/styles.css'), 'utf8');
       expect(css).toMatch(/\.stop-pin span\s*\{[^}]*border:\s*2px solid var\(--pin-ring\)/);
-      // Twelve hex literals before this task; the pin ring was converted, so 11 remain.
-      expect(css.match(/#[0-9a-f]{3,8}\b/gi)?.length).toBe(11);
+      // Two body colours, plus the eleven --ed-* palette values the editor restyle
+      // declares once in styles.css. Any other literal here is a stray.
+      expect(css.match(/#[0-9a-f]{3,8}\b/gi)?.length).toBe(13);
     });
   });
 });

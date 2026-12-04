@@ -3,10 +3,10 @@
 .inspector { display: flex; flex-direction: column; gap: 0.5rem; }
 /* The form's gap is the rhythm; a paragraph's own margins would double it. */
 .inspector p { margin: 0; }
-.note { font-size: 0.75rem; color: #9aa0ab; }
-.error { font-size: 0.8rem; color: #e8825b; }
-.override { color: #e8b04b; font-size: 0.75rem; }
-.hint { color: #9aa0ab; font-size: 0.85rem; }
+.note { font-size: 0.75rem; color: var(--ed-muted); }
+.error { font-size: 0.8rem; color: var(--ed-error); }
+.override { color: var(--ed-bark); font-size: 0.75rem; }
+.hint { color: var(--ed-muted); font-size: 0.85rem; }
 .address-row { display: flex; gap: 0.25rem; }
 .address-row input { flex: 1; }
 
@@ -19,17 +19,17 @@
 .address-results {
   position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 10;
   list-style: none; margin: 0; padding: 0.2rem 0;
-  background: #171a1f; border: 1px solid #343a44; border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  background: var(--ed-raised); border: 1px solid var(--ed-line); border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(29, 29, 27, 0.12);
   max-height: 14rem; overflow-y: auto;
 }
 .address-results button {
   display: block; width: 100%; text-align: left;
   background: transparent; border: none; border-radius: 0;
-  padding: 0.35rem 0.5rem; color: #c9ccd3;
+  padding: 0.35rem 0.5rem; color: var(--ed-ink);
 }
 .address-results button:hover:not(:disabled), .address-results button:focus-visible {
-  background: #1c2026; color: #e8b04b;
+  background: var(--ed-leaf-pale); color: var(--ed-leaf-text);
 }
 .address-results button:focus-visible { outline-offset: -2px; }
 .heading-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }

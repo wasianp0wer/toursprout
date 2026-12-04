@@ -129,6 +129,25 @@ body {
   font: 700 12px Georgia, serif;
 }
 
+/* The editor's colours, defined once and named by role so a stylesheet never
+   carries a hex of its own. They are the landing page's values plus one raised
+   surface for things that float (dropdowns, the Omeka panel, dialogs). The
+   leaf green is decoration only: as text it is too pale, so --ed-leaf-text is
+   the one to use for links, focus and the selected row. */
+app-editor-page {
+  --ed-bg: #fff;
+  --ed-raised: #faf9f6;
+  --ed-ink: #1d1d1b;
+  --ed-muted: #6b6a66;
+  --ed-line: #dedbd2;
+  --ed-field-edge: #8a877f;
+  --ed-leaf: #6cb04a;
+  --ed-leaf-text: #3f7a27;
+  --ed-leaf-pale: #eef5e8;
+  --ed-bark: #8c5e4b;
+  --ed-error: #b3261e;
+}
+
 /* Editor form controls, shared by the header and the two sidebar panes.
    Here rather than in each pane's stylesheet: one copy instead of one per
    component (Angular inlines a component's styles into its own string, so a
@@ -144,19 +163,19 @@ body {
    (repeat the state in it). The map and panorama
    panes and the close dialog are left out on purpose; their controls have a
    deliberate look of their own. */
-app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) { color-scheme: dark; }
+app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) { color-scheme: light; }
 
 /* Label text above a full-width control: the control is inside the label,
    so a column flex is all it takes. */
 app-editor-page :where(app-outline-pane, app-inspector-pane, app-theme-dialog) :where(label) {
   display: flex; flex-direction: column; gap: 0.25rem;
-  font-size: 0.8rem; color: #9aa0ab;
+  font-size: 0.8rem; color: var(--ed-muted);
 }
 app-editor-page :where(app-outline-pane, app-inspector-pane, app-theme-dialog)
   :where(input:not([type=checkbox], [type=radio], [type=file], [type=range]), select, textarea) {
   box-sizing: border-box; width: 100%; min-width: 0;
-  background: #1c2026; color: #c9ccd3;
-  border: 1px solid #343a44; border-radius: 4px;
+  background: var(--ed-bg); color: var(--ed-ink);
+  border: 1px solid var(--ed-field-edge); border-radius: 4px;
   padding: 0.3rem 0.4rem; font: inherit; font-size: 0.85rem;
 }
 app-editor-page :where(app-outline-pane, app-inspector-pane, app-theme-dialog) :where(textarea) { min-height: 5rem; resize: vertical; }
@@ -164,14 +183,14 @@ app-editor-page :where(app-outline-pane, app-inspector-pane, app-theme-dialog) :
 
 app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(button) {
   font: inherit; font-size: 0.8rem;
-  background: #1c2026; color: #c9ccd3;
-  border: 1px solid #343a44; border-radius: 4px;
+  background: var(--ed-bg); color: var(--ed-ink);
+  border: 1px solid var(--ed-field-edge); border-radius: 4px;
   padding: 0.3rem 0.6rem; cursor: pointer;
 }
-app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(button):hover:not(:disabled) { border-color: #9aa0ab; }
+app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(button):hover:not(:disabled) { border-color: var(--ed-muted); }
 app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(button):disabled { opacity: 0.5; cursor: default; }
 
-/* One focus ring for every control, in the editor's accent. */
+/* One focus ring for every control, in the editor's leaf green (dark enough to read as an edge on white). */
 app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(input, select, textarea, button, a):focus-visible {
-  outline: 2px solid #e8b04b; outline-offset: 1px;
+  outline: 2px solid var(--ed-leaf-text); outline-offset: 1px;
 }
