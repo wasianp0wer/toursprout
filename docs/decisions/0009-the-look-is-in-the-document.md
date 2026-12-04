@@ -196,9 +196,11 @@ token. Giving the button `accent`/`onAccent` makes the blue purely
 wayfinding. Everything else resolves to the values the application shipped
 before this branch, and `theme.spec.ts` pins Nocturne's values in a table,
 because nothing in the repository asserted any of those colours before. The
-button itself is pinned by a spec in `viewer/viewer-page.spec.ts` that reads
-`stop-panel.css` as text and requires `background: var(--accent)` and
-`color: var(--on-accent)`, with a comment on why `wayfinding` is wrong there.
+button itself was pinned by a spec in `viewer/viewer-page.spec.ts` that read
+`stop-panel.css` as text and required `background: var(--accent)` and
+`color: var(--on-accent)`; that spec was deleted in the 2026-12-04 test trim,
+so nothing now pins the button to `accent`; check it by hand when
+`stop-panel.css` changes.
 
 It took three attempts to get right, which is worth recording. The conversion
 first mapped the button to `wayfinding`, preserving its colour; a review praised
@@ -217,15 +219,16 @@ v4, and that work takes the next number.
 
 **The preview is a lookalike, and it can drift.** The theme dialog's live
 miniature (`editor/theme-preview.ts`) is a static imitation of the viewer, not
-the viewer. It consumes only token names, and `theme-dialog.spec.ts` asserts that
+the viewer. It consumes only token names, and `theme-dialog.spec.ts` asserted that
 the `var(--…)` names its stylesheet uses are a subset of the names the viewer's
 stylesheets define — a union of the `var(--…)` names those five stylesheets
 read and the names `cssVariablesFor` emits, which is what lets `--wayfinding`
 and `--destination` be checked rather than excused. Those two reach the
 viewer's pins and markers as parameters from `markerColoursFor` and never
 through CSS, so an earlier form of the test allow-listed them by hand and
-could not have caught a rename of either. It catches a renamed token. It does
-not catch a layout
+could not have caught a rename of either. It caught a renamed token; it was
+deleted in the 2026-12-04 test trim, so nothing catches one now. It never
+caught a layout
 that stops resembling the real one, or a type pairing that renders differently
 at real sizes — nothing here can, and `UNVERIFIED.md` entry 43 says so. The
 full-size check is the existing *Preview* link to `/view`.

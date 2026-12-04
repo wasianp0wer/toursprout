@@ -127,8 +127,8 @@ export class ViewerPage {
  * which stopped being true when the welcome screen took over creating a tour
  * and the editor's empty state was removed — `/edit` with nothing open now
  * bounces to `/`. The start screen is the remedy, so the message says so.
- * `viewer-page.spec.ts` pins that, because naming a fix that cannot work is
- * the exact defect this message was written to correct.
+ * No test pins this wording (component tests assert behavior, not copy), so
+ * re-check it whenever the start screen or `/edit` routing changes.
  */
 function bootstrapFailureMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse && err.status === 404) {

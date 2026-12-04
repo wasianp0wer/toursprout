@@ -22,12 +22,13 @@ backend test reads the other side as **text** and fails when it drifts:
   `backend/tests/test_models.py`, and the font tests in
   `backend/tests/test_fonts.py` (what a tour's theme may name, TypeScript vs
   Python, and the faces and licences those names resolve to; entry 11);
-- *"still has nothing that recovers a map measured at the wrong size"* in
-  `frontend/src/app/entry/entry-page.spec.ts` (the premise under the
-  hidden-wrapper CSS rule). This one is **inverted**: it fails when someone
-  makes the code better, because three documents say there is no recovery and
-  they have to change in the same breath. A guard like that needs a docstring
-  saying so, or the next reader weakens it to get a green build.
+- *"hides the probing viewer without taking away its layout box"* in
+  `frontend/src/app/entry/entry-page.spec.ts` (the hidden-wrapper CSS rule,
+  read as text). The premise under that rule — that nothing recovers a map
+  measured at the wrong size — is **no longer pinned**: its inverted test was
+  deleted in the 2026-12-04 test trim, so if someone adds a recovery nothing
+  fails, and `ARCHITECTURE.md`, this file and `UNVERIFIED.md` entry 20 have to
+  be corrected by hand.
 
 That is the pattern to copy whenever you create a rule that lives in two
 places, or a guarantee a document makes on code's behalf: this repository's
@@ -322,8 +323,8 @@ and `test_every_published_file_is_world_readable`; the spec *"reads
 everything from tour-data/ and never touches /api"* in
 `frontend/src/app/core/tour-api.spec.ts`; `viewer/viewer-page.spec.ts` for the
 viewer's loading; `entry/entry-page.spec.ts` for the published branch — the
-marked-page spec (*"reveals the viewer at once on a published page and never
-calls /api"*, which uses `expectNone`), the refused request, the 404 and the
+marked-page case in *"reveals the viewer, and calls /api no further, whenever
+there is no backend"* (which uses `expectNone`), the refused request, the 404 and the
 200 of HTML, and (by reading the CSS as text) the hidden-but-laid-out
 wrapper. The Playwright suite in
 `frontend/tests/e2e/` (`make e2e`) can exercise the real thing but cannot run
@@ -476,9 +477,10 @@ the argument for each route's eagerness; read it before moving anything.
 3. `entry/entry-page.html` and `entry-page.css` together. The viewer is
    mounted from the first paint and hidden, so its `tour-data/` fetches run
    concurrently with the probe; hiding it with `display: none` gives Leaflet a
-   0×0 container and there is no `invalidateSize` anywhere to recover — a
-   guard test in `entry-page.spec.ts` stops that stopping being true without
-   anyone noticing. If you need the probing state to show something, add it to
+   0×0 container and there is no `invalidateSize` anywhere to recover. A
+   guard test in `entry-page.spec.ts` keeps `display: none` out of the rule;
+   no test checks that there is still no recovery, so re-check by hand if you
+   add one. If you need the probing state to show something, add it to
    the `probing` branch — do not reveal the viewer earlier.
 4. `WAITING_NOTICE_MS` is the only number, and it is not a deadline: it is how
    long an unmarked page waits before it shows "Waiting for the tour
@@ -494,7 +496,8 @@ the argument for each route's eagerness; read it before moving anything.
 **Fails if incomplete:** `frontend/src/app/entry/entry-page.spec.ts` covers
 the marked page (reveal at once, `expectNone` on `/api`), the refused request,
 the 404 and the HTML-200 case, an answer that arrives after a long wait (no
-deadline), the waiting line appearing and going, a 524 and a 403 (both
+deadline), the waiting line appearing (not its going: no test checks that an
+answer drops it), a 524 and a 403 (both
 `'broken'`, with the status in the message, no navigation), the timer being
 cleared on destroy, the concurrent viewer bootstrap, the already-left case,
 and the CSS declarations (read as text, because jsdom computes no layout).
@@ -568,12 +571,12 @@ well, so start at entry 3.
 or `ThemeOverrides` disagree; the font tests in `backend/tests/test_fonts.py`
 fail when a pairing has no `[data-type-pairing]` rule, when a rule names a
 family nothing declares, when a declared family has no licence file, and when
-`angular.json` stops copying the licences; and the preview's token-subset test
-in `editor/theme-dialog.spec.ts` (*"uses only token names the viewer also
-defines"*) fails when the miniature reads a token the viewer does not define —
-which is also the test that noticed `--on-accent` was read by nothing, and
-which compares against the viewer's stylesheets *and* the names
-`cssVariablesFor` emits, so a rename on either side fails it. The Nocturne
+`angular.json` stops copying the licences. The preview's token-subset test
+(*"uses only token names the viewer also defines"*, once in
+`editor/theme-dialog.spec.ts`) was deleted in the 2026-12-04 test trim, so
+**nothing fails** when the miniature reads a token the viewer does not define
+or a token is renamed on one side only: compare `theme-preview.css` against
+the viewer's stylesheets and `cssVariablesFor` by hand. The Nocturne
 table in `core/theme.spec.ts` fails if a preset value drifts from what the
 application shipped, and the contrast suite beside it (*"contrast, for every
 pair the viewer paints"*) fails if a derivation, a preset colour or a new
@@ -583,7 +586,7 @@ it prunes itself: a pair that rises above AA fails until its entry is
 deleted. **Nothing fails** for a `font-weight` descriptor
 "tidied" to a single value, for a layout block that renders badly, for a font
 that resolves at build time and 404s on a published site, or for the preview
-drifting from the viewer in any way a token name does not show: all of those
+drifting from the viewer in any way, token names included: all of those
 are `UNVERIFIED.md` entry 43.
 
 ## 12. Change the tour's icon or the footer credit
@@ -618,8 +621,9 @@ change to the field itself).
 (must end `.png`; counted by `referenced_media`), `test_publish.py` (the
 rewrite, the escaping, and byte-identical output with no icon),
 `test_migration.py`, `theme-dialog.spec.ts`, `icon-image.spec.ts` and
-`viewer-page.spec.ts` (the runtime set and the restore, and the footer link).
-**Nothing fails** for what the canvas actually produces, for the favicon on a
+`viewer-page.spec.ts` (the runtime set and the restore). **Nothing fails** if
+the footer's "Powered by TourSprout" link goes missing or moves (its test was
+deleted in the 2026-12-04 trim; check the footer by hand), nor for what the canvas actually produces, for the favicon on a
 real host, or for a browser that ignores a runtime change to the link: all of
 those are `UNVERIFIED.md` entry 46.
 

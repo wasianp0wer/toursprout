@@ -177,11 +177,15 @@ console was clean was not recorded.*
 - **Unproven:** how they look. At the courthouse the overlay badge now reads
   `IMAGE` instead of `REPHOTO`, and selecting a photograph now also shows an
   `<img>` thumbnail in the panel on top of the ghosted plane
-  (`HANDOFF.md`, Outstanding item 7; ADR 0001, Costs). Current behaviour is
-  pinned by `stop-panel.spec.ts`; no one has looked at it.
+  (`HANDOFF.md`, Outstanding item 7; ADR 0001, Costs). No test pins either
+  any more: the two `stop-panel.spec.ts` tests that did were deleted in the
+  2026-12-04 test trim (the remaining spec shows an `<img>` for a marker image
+  overlay, not an in-world one, and does not read the badge). No one has
+  looked at it.
 - **Why not here:** no browser.
 - **Close it:** on the courthouse stop, select each photograph and look. Keep
-  or revert; either way the spec pins the answer, so change the test with it.
+  or revert; nothing pins the answer, so check it by hand when `stop-panel`
+  changes.
 
 ## 5. The editor's surfaces work together, and the panorama pane redraws
 
@@ -226,8 +230,10 @@ console was clean was not recorded.*
   `MediaRecorder`, and **destroy-during-prompt** (leave the editor, or
   discard, while the browser's permission prompt is still open; a late grant
   must release the microphone). Tested with fakes in `recorder.spec.ts` and
-  `outline-pane.spec.ts` ("releases a microphone granted after the pane was
-  destroyed during the prompt").
+  `outline-pane.spec.ts` (a refused microphone, and release on discard or
+  destroy once recording has started). The destroy-during-prompt case is no
+  longer tested: "releases a microphone granted after the pane was destroyed
+  during the prompt" was deleted in the 2026-12-04 test trim.
 - **Why not here:** no browser, no microphone, no permission prompt
   (media spec, Risks).
 - **Close it:** in a fresh profile, click Record. (a) Block the prompt: a
@@ -489,8 +495,9 @@ components at all.*
   gives the general reason instead, which covers both filters and the
   unaccompanied `.zip` that also lands in this list. What remains unverified
   is only whether the notice is legible and noticed.
-- **Why not here:** no browser; `welcome-page.spec.ts` asserts the notice's
-  text, not that it is legible or noticed.
+- **Why not here:** no browser; `welcome-page.spec.ts` asserts that the
+  notice names each left-out path, not its reason's wording, nor that it is
+  legible or noticed.
 - **Close it:** in the folder drag of entry 14, the notice must appear and must
   name the manifest (by the path you dropped it under —
   `fairfax/media/manifest.json`, not a bare name). Pass: the tour opens *and*
@@ -609,8 +616,8 @@ runs in the direction that is easy to get backwards.*
   wrapper is still hidden and `MapPane` builds its Leaflet map against
   whatever box the wrapper has. With `display: none` that box is 0×0, and
   **nothing in `frontend/src` ever calls `invalidateSize` or watches for a
-  resize** — pinned by `entry-page.spec.ts`'s *"still has nothing that
-  recovers a map measured at the wrong size"*, not merely searched for once —
+  resize** — searched for, but no longer pinned: the inverted test that
+  checked it was deleted in the 2026-12-04 test trim —
   so the map would stay grey for good after the reveal. Hence `.viewer-slot[hidden] { display: block; visibility: hidden;
   pointer-events: none }` — the `display: block` is load-bearing, overriding
   the UA stylesheet's `[hidden] { display: none }` by hand, and the
@@ -640,8 +647,8 @@ runs in the direction that is easy to get backwards.*
   a grey or clipped minimap, or a panorama at the wrong aspect, means the
   viewer measured a box it did not end up with — the fix is to add an
   `invalidateSize` on reveal rather than to weaken the CSS. Adding one fails
-  the guard test named above **on purpose**: delete it and correct the three
-  documents that currently say there is no recovery (`ARCHITECTURE.md`,
+  no test (the premise test is gone), so correct by hand the three documents
+  that currently say there is no recovery (`ARCHITECTURE.md`,
   `CHANGING-THINGS.md` and this entry).
 
 ## 21. The 2 s probe deadline against a host that black-holes `/api/session`
@@ -1476,10 +1483,10 @@ reasoning is there.*
      them. An earlier wording of this check, and the test's own earlier name,
      said it proved they reach `dist/`, which it did not.
   6. **The live miniature resembles the viewer closely enough to be useful.**
-     It is a deliberate lookalike (`editor/theme-preview.ts`), tied to the
-     viewer by one test that its stylesheet names only tokens the viewer also
-     defines. That catches a renamed token and nothing else; its resemblance
-     can drift, and the comparison is the *Preview* link to `/view`.
+     It is a deliberate lookalike (`editor/theme-preview.ts`). The test that
+     tied its stylesheet's token names to the viewer's was deleted in the
+     2026-12-04 test trim, so even a renamed token now goes unnoticed; its
+     resemblance can drift, and the comparison is the *Preview* link to `/view`.
   7. **The immersive layout's proportions.** The `3fr`/`2fr` split between
      panel and map, the `minmax(320px, 1fr)` floor on the panel under
      `panelLeft`, and the `45vh`/`25vh` stacked rows are all numbers chosen

@@ -10,7 +10,12 @@
    nothing in the app ever calls `invalidateSize`, so the map stays grey
    after the reveal. `visibility: hidden` keeps the box and its size, which
    is what Leaflet and the panorama measure, and the UA stylesheet's
-   `[hidden] { display: none }` has to be overridden by hand to get it. */
+   `[hidden] { display: none }` has to be overridden by hand to get it.
+
+   entry-page.spec.ts reads this rule as text and fails on `display: none`.
+   The premise above — nothing calls `invalidateSize` — is unpinned: no test
+   checks it, so if you add a recovery, correct this comment and the docs
+   that repeat it (ARCHITECTURE.md, CHANGING-THINGS.md, UNVERIFIED.md 20). */
 :host { display: block; height: 100vh; }
 .viewer-slot { height: 100%; }
 .viewer-slot[hidden] {

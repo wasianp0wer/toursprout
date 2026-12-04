@@ -65,6 +65,39 @@ describe('stop ordering', () => {
     expect(moveStop(t, 'b', 1).stops.map((s) => s.id)).toEqual(['a', 'b']);
   });
 
+  describe('when the stops array is not in order sequence', () => {
+    // Loaded documents need not list stops in `order`; the outline shows them
+    // sorted by `order`, so a move is relative to that sequence.
+    const shuffled = () => tour([stop('c', 3), stop('a', 1), stop('b', 2)]);
+    const byOrder = (t: Tour) => [...t.stops].sort((x, y) => x.order - y.order).map((s) => s.id);
+
+    it('swaps with the neighbour in order, and leaves the array in order sequence', () => {
+      const up = moveStop(shuffled(), 'b', -1);
+      expect(up.stops.map((s) => s.id)).toEqual(['b', 'a', 'c']);
+      expect(up.stops.map((s) => s.order)).toEqual([1, 2, 3]);
+      expect(byOrder(moveStop(shuffled(), 'a', 1))).toEqual(['b', 'a', 'c']);
+    });
+
+    it('clamps at the ends of the order sequence', () => {
+      expect(byOrder(moveStop(shuffled(), 'a', -1))).toEqual(['a', 'b', 'c']);
+      expect(byOrder(moveStop(shuffled(), 'c', 1))).toEqual(['a', 'b', 'c']);
+    });
+
+    it('deletes without reshuffling the stops that remain', () => {
+      const out = deleteStop(shuffled(), 'a');
+      expect(byOrder(out)).toEqual(['b', 'c']);
+      expect(out.stops.map((s) => [s.id, s.order])).toEqual([['b', 1], ['c', 2]]);
+    });
+
+    it('adds at the end of the order sequence without reshuffling the others', () => {
+      const out = addStop(shuffled(), 'New');
+      expect(byOrder(out)).toEqual(['a', 'b', 'c', 'new']);
+      expect(out.stops.map((s) => s.order)).toEqual([1, 2, 3, 4]);
+      // "The previous stop" is the last one in order, not the last in the array.
+      expect(out.stops.find((s) => s.id === 'new')!.panorama.imageId).toBe('img-3');
+    });
+  });
+
   it('deletes a stop and renumbers', () => {
     const out = deleteStop(tour([stop('a', 1), stop('b', 2), stop('c', 3)]), 'b');
     expect(out.stops.map((s) => s.id)).toEqual(['a', 'c']);

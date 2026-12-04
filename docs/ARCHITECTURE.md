@@ -201,11 +201,12 @@ accident.
   would stay grey after the reveal. `entry-page.spec.ts` reads the CSS as text
   and fails if `display: none` appears in that rule or if `display: block` and
   `visibility: hidden` do not, because jsdom computes no layout and cannot
-  catch this any other way. The *premise* is pinned there too — *"still has
-  nothing that recovers a map measured at the wrong size"* scans every
-  non-spec `.ts` under `frontend/src` — and that one is deliberately
-  inverted: adding a recovery would be an improvement, and the failing test
-  exists so it cannot land while three documents still say there is none.
+  catch this any other way. The *premise* — that nothing recovers a map
+  measured at the wrong size — is **not** pinned: the inverted test that
+  scanned `frontend/src` for `invalidateSize` or a `ResizeObserver` was
+  deleted in the 2026-12-04 test trim. If you add a recovery (an
+  improvement), nothing fails; correct this paragraph, `CHANGING-THINGS.md`
+  and `UNVERIFIED.md` entry 20 by hand in the same change.
 
 `view` exists because `/` now goes to the editor whenever a tour is open, so
 without it the viewer is unreachable with a backend up; the editor's *Preview*
@@ -298,7 +299,9 @@ document through pure ops in `document-ops.ts`, and its live miniature
 (`editor/theme-preview.ts`) renders the same resolved tokens, with
 `[data-type-pairing]` rules scoped by attribute rather than by tag so the
 preview, which sits in the editor, gets the fonts too. The miniature is a
-lookalike and not the viewer; one test ties its token names to the viewer's.
+lookalike and not the viewer; no test ties its token names to the viewer's
+any more (that check was deleted in the 2026-12-04 test trim), so compare the
+names by hand when either side's stylesheet changes.
 
 ### 2. An edit reaches disk
 
@@ -546,8 +549,8 @@ and the viewer's use **one instance**. Marker colours reach it by
 places: the reset by `panorama/mapillary-viewer.spec.ts` ("goes back to the
 defaults when destroyed"; the fake's `destroy()` cannot show it), the editor never
 calling the setter by `editor/edit-panorama-pane.spec.ts`, and the effect order by
-`panorama/panorama-pane.spec.ts`. The host-element rule is pinned by *"writes the
-resolved tokens onto its own host, not the document root"* in
+`panorama/panorama-pane.spec.ts`. The host-element rule is pinned by *"applies the
+tour theme to its own host, falling back to the default for a tour without one"* in
 `viewer/viewer-page.spec.ts`, which checks `--paper` on the host and its
 absence from `documentElement`. That test covers one token written by the
 current effect; a second writer elsewhere would not be seen.
