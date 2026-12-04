@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { ErrorCard } from '../core/error-card';
 import { SproutLoader } from '../core/sprout-loader';
 import { Autosave } from './autosave';
 import { CloseDialog } from './close-dialog';
@@ -28,7 +29,7 @@ import { TourApi } from '../core/tour-api';
  */
 @Component({
   selector: 'app-editor-page',
-  imports: [OutlinePane, InspectorPane, ThemeDialog, EditMapPane, EditPanoramaPane, CloseDialog, SproutLoader],
+  imports: [OutlinePane, InspectorPane, ThemeDialog, EditMapPane, EditPanoramaPane, CloseDialog, SproutLoader, ErrorCard, RouterLink],
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.css',
 })
@@ -61,7 +62,9 @@ export class EditorPage {
 
   protected readonly loading = signal(true);
   protected readonly open = signal(false);
-  protected readonly error = signal<string | null>(null);
+  /** What replaces the whole editor when it cannot go on: shown as the error
+   * card, with a link to the start screen. */
+  protected readonly error = signal<{ heading: string; message: string } | null>(null);
   /** The close dialog is up. */
   /** Whether the theme dialog is on screen. The dialog only ASKS to close;
    * this is the one place that decides, the same as `closing` below. */
@@ -110,7 +113,10 @@ export class EditorPage {
         // the empty state gone there is nothing else on this route to see.
         const arrived = await this.router.navigate(['/']).catch(() => false);
         if (!arrived) {
-          this.error.set('No tour is open, and the start screen could not be reached. Reload this page to go there.');
+          this.error.set({
+            heading: COULD_NOT_OPEN,
+            message: 'No tour is open, and the start screen could not be reached. Reload this page if the link does not work.',
+          });
         }
         return;
       }
@@ -118,7 +124,7 @@ export class EditorPage {
       this.recoveryKey.set(summary.recoveryKey ?? null);
       await this.openDocument();
     } catch (err) {
-      this.error.set(initFailureMessage(err));
+      this.error.set({ heading: COULD_NOT_OPEN, message: initFailureMessage(err) });
     } finally {
       this.loading.set(false);
     }
@@ -226,7 +232,10 @@ export class EditorPage {
     this.store.clear();
     const arrived = await this.router.navigate(['/']).catch(() => false);
     if (!arrived) {
-      this.error.set('The tour is closed. Reload this page to go back to the start screen.');
+      this.error.set({
+        heading: 'This tour is closed',
+        message: 'The start screen did not open by itself. Reload this page if the link does not work.',
+      });
     }
   }
 
@@ -238,6 +247,9 @@ export class EditorPage {
     this.store.apply((t) => setTourDescription(t, v));
   }
 }
+
+/** The error card's heading for every failure except a closed tour. */
+const COULD_NOT_OPEN = "The editor couldn't open this tour";
 
 /**
  * Two different failures reached the same message. A dead connection means
