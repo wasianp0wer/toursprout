@@ -111,7 +111,15 @@ app-viewer-page h2, app-viewer-page h3 {
 html, body { height: 100%; margin: 0; }
 body {
   font-family: Georgia, 'Times New Roman', serif;
-  background: #14161a;
+  background: #fff;
+  color: #1d1d1b;
+}
+/* A published page's first paint is the tour's own page colour (written onto
+   the html tag at publish time), so a light-themed tour never flashes dark.
+   The dark fallback stays for a publish that carried no colours. Elsewhere
+   the authoring screens are white, and the viewer paints its own --paper. */
+html[data-published] body {
+  background: var(--boot-paper, #14161a);
   color: #ecebe6;
 }
 

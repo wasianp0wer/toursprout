@@ -6,15 +6,26 @@
   <div class="viewer-slot" data-viewer [hidden]="decision() === 'probing'">
     <app-viewer-page />
   </div>
-  @if (waiting()) {
+  @if (decision() === 'probing') {
     <!-- Information only: the probe is still outstanding and nothing has
-         been decided. Outside the hidden slot, which is invisible. -->
-    <p class="waiting" data-waiting>Waiting for the tour service…</p>
+         been decided. Outside the hidden slot, which is invisible, and fixed
+         so it cannot move the viewer's box. Wordless at first (a fast
+         backend answers before there is anything to say), then it says what
+         it is waiting for. -->
+    @if (waiting()) {
+      <div class="waiting" data-waiting>
+        <app-sprout-loader label="Waiting for the tour service…" />
+      </div>
+    } @else {
+      <div class="waiting">
+        <app-sprout-loader />
+      </div>
+    }
   }
 } @else if (decision() === 'broken') {
   <!-- The backend exists and answered with an error; the viewer would sit in
        front of a dead backend, so it is not shown. -->
-  <p class="pending" data-broken>
+  <p class="broken" data-broken>
     The tour service answered with an error ({{ brokenStatus() }}). Reload to try again.
   </p>
 } @else {
@@ -26,6 +37,6 @@
   @defer (on immediate) {
     <app-welcome-page />
   } @placeholder {
-    <p class="pending">Opening…</p>
+    <app-sprout-loader label="Opening…" />
   }
 }

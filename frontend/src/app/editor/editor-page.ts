@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { SproutLoader } from '../core/sprout-loader';
 import { Autosave } from './autosave';
 import { CloseDialog } from './close-dialog';
 import { EditMapPane } from './edit-map-pane';
@@ -26,7 +27,7 @@ import { TourApi } from '../core/tour-api';
  */
 @Component({
   selector: 'app-editor-page',
-  imports: [OutlinePane, InspectorPane, ThemeDialog, EditMapPane, EditPanoramaPane, CloseDialog],
+  imports: [OutlinePane, InspectorPane, ThemeDialog, EditMapPane, EditPanoramaPane, CloseDialog, SproutLoader],
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.css',
 })
