@@ -61,7 +61,8 @@ These are the author's three readers:
   known seam, accepted for now (*the model's call*: the author asked about the
   landing page, and the editor is a much larger surface).
 - **New authoring features.** Nothing here changes what a tour can contain,
-  the schema, the backend, or the publish output.
+  the schema, or the publish output. The one backend change is the export
+  file name (`.tsp`, below).
 - **Screenshots in the guides.** The text describes the screen; there are no
   images. The UI will likely change after the review, and screenshots go stale
   silently (*the model's call*; the author can add images later, and the
@@ -151,8 +152,9 @@ Three columns across the full window:
   2. **"Toursprout"** in EB Garamond 600, about 2rem, as the page's `h1`;
   3. one line of description: "Build a walking tour: stops on a map, with
      street views, old photographs and narration."
-  4. the drop zone: a white box with a pale green dashed border and the same
-     wording and both browse buttons as today;
+  4. the drop zone: a white box with a pale green dashed border, both browse
+     buttons as today, and the `.tsp` wording given under "Tour bundles become
+     `.tsp` files";
   5. three compact rows divided by thin lines, each with a label on the left
      and its control on the right: **Start an empty tour** (title field +
      Start), **Recover a tour** (key field + Open), **See a finished tour**
@@ -343,6 +345,67 @@ pass.**
   because losing a tour is the costly mistake).
 - Everything else becomes one line pointing at the guides inside the app.
 
+## Tour bundles become `.tsp` files
+
+### Why
+
+Testers have found it confusing that two buttons in the editor's top bar both
+download a `.zip`:
+- **Export bundle** gives the tour itself, to keep or bring back in.
+- **Publish site** gives a website to put online.
+
+They are different kinds of thing that look identical in a downloads folder.
+The author's decision: **the tour bundle gets its own extension, `.tsp`
+(Toursprout).** The welcome page offers `.tsp` and nothing else, but still
+quietly accepts a `.zip`. All the current testers are finishing their
+projects, so the change reaches few people mid-project. Accepting `.zip`
+covers anyone holding an older export.
+
+### What changes
+
+- **Inside, a `.tsp` is exactly today's bundle zip.** Only the name changes.
+  The archive format, its layout and the import validation stay the same.
+- **Exporting** (`GET /api/session/export`, `backend/app/main.py` ~877)
+  names the file `<tour id>.tsp`.
+  - The response stops calling itself `application/zip`; it uses
+    `application/octet-stream` (*the model's call*).
+  - The reason is that a browser that sees a zip type may treat the file as a
+    zip. Safari, for example, opens "safe" downloads and would unpack it.
+  - **Acceptance:** in Chrome and Edge (the browsers testers are told to use)
+    the saved file ends in `.tsp` and nothing else, checked in the running
+    app as part of the browser check.
+- **The close dialog** (`editor/close-dialog.ts`, `BUNDLE_NAME = 'tour.zip'`)
+  saves `tour.tsp`, and its button reads *Download tour.tsp*. Using the tour
+  id, to match the top-bar export, is the builder's choice.
+- **Publish site is unchanged.** It still downloads `<tour id>-site.zip`. A
+  website really is a zip someone unpacks and uploads.
+- **The drop zone's text** offers only the new kind:
+  > **Drag a tour here**
+  > A Toursprout file (`.tsp`), or a `tour.json` with its `media` folder
+- **The drop logic** sends a single dropped `.tsp` **or** `.zip` to the bundle
+  import, matched case-insensitively. That logic lives in
+  `welcome-page.ts` ~197 (`endsWith('.zip')`) and `dropped-files.ts` ~121.
+  - The message for a bundle dropped together with other files names
+    whichever extension was actually dropped ("Drop just the .tsp.").
+  - **`.zip` is never mentioned in the interface**, but it still works.
+- **The browse buttons** take a `.tsp` the same way they take a `.zip` today.
+  - Adding `accept` filters to the file picker is optional. If the builder adds
+    one, it must still allow the loose-files path, which needs `tour.json` and
+    media files.
+- **The backend import route** already reads the upload as a zip whatever its
+  name (it stages to a temp file of its own). The builder confirms with a
+  test that a `.tsp` upload imports, and changes nothing there unless the
+  test says otherwise.
+- **Words everywhere follow:**
+  - the guides (Getting started, Publishing your tour) say `.tsp`, and
+    explain once that it is the file to keep and to bring back in, while
+    *Publish site* makes the website;
+  - `FOR-HISTORIANS.md` "Sending your tour back" says to email the `.tsp`;
+  - `HANDOFF.md`, `CHANGING-THINGS.md` and the in-code comments that describe
+    the *exported bundle* as a `.zip` are updated where they describe what the
+    author gets. Comments about the archive's *format* (it is a zip) stay
+    true and stay as they are.
+
 ## Other files this touches
 
 - **`welcome-page.ts`:** `GUIDE_TITLES` becomes the shared guide list (slug +
@@ -381,3 +444,6 @@ pass.**
    probe, and the guide page has no link back to `/`.
 6. Published tour sites don't show the guides. The route is guarded, and the
    backend is not changed.
+7. The `.tsp` download is sent as `application/octet-stream`, so browsers
+   don't treat it as a zip.
+8. The interface calls it "a Toursprout file (`.tsp`)".
