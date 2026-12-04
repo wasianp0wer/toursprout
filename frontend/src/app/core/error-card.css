@@ -1,0 +1,35 @@
+/* The landing page's type and spacing (welcome-page.css), in a single
+   centred column. Unencapsulated (see ErrorCard), so every rule starts with
+   the tag. `font-size` is reset because the viewer's host scales its own. */
+app-error-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2.25rem 1.75rem;
+  background: var(--ed-bg);
+  color: var(--ed-ink);
+  font-family: 'Libre Franklin', system-ui, sans-serif;
+  font-size: 1rem;
+}
+app-error-card .error-card {
+  width: 100%;
+  max-width: 32rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+app-error-card .error-card-logo { width: 56px; height: 56px; margin: 0 auto; }
+app-error-card h1 {
+  margin: 0;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+app-error-card .error-card-message { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+app-error-card .error-card-actions:empty { display: none; }
+app-error-card .error-card-actions a { color: var(--ed-leaf-text); text-decoration: underline; }
+app-error-card .error-card-actions a:focus-visible { outline: 2px solid var(--ed-leaf-text); outline-offset: 2px; }

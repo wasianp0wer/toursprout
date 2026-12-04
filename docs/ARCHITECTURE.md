@@ -63,8 +63,8 @@ the page, which is why a published tour needs no server.
 
 | Folder | Owns |
 | --- | --- |
-| `core/` | Shared by viewer and editor. `tour.models.ts` (TypeScript mirror of the schema), `tour-api.ts` (`TourApi`: reads `tour-data/`), `tour-store.ts` (`TourStore`: the viewer's walking state), `arrival.ts`, `geo.ts`, `credit.ts`, `config-store.ts`, `theme.ts` (the pure layer between a tour's stored theme and the colours the app paints with: the preset table, `resolveTheme`, `cssVariablesFor`, `markerColoursFor`, and the one definition of the token set; no DOM, no Angular). Also the **editor-only** clients, which live here but are never used by the viewer: `session-api.ts` and `tools-api.ts` (place search, the one tool still on the server) talk to our backend, and `mapillary-search.ts` (`MapillarySearch`) talks to `graph.mapillary.com` directly. |
-| `entry/` | Route `''`. `entry-page.ts` (`EntryPage`): the decision below, `isPublishedPage` (the publish-time mark) and `WAITING_NOTICE_MS` (how long before the waiting line appears; it decides nothing). Eager, and deliberately small. Its CSS is load-bearing — read the comment in `entry-page.css` before changing it. |
+| `core/` | Shared by viewer and editor. `tour.models.ts` (TypeScript mirror of the schema), `tour-api.ts` (`TourApi`: reads `tour-data/`), `tour-store.ts` (`TourStore`: the viewer's walking state), `arrival.ts`, `geo.ts`, `credit.ts`, `config-store.ts`, `error-card.ts` (`ErrorCard`: the authoring screens' one error page, in the landing page's look; used by the entry, editor and, on unmarked pages only, viewer error states — a published site's viewer error keeps the tour's colours), `published-page.ts` (`isPublishedPage`), `theme.ts` (the pure layer between a tour's stored theme and the colours the app paints with: the preset table, `resolveTheme`, `cssVariablesFor`, `markerColoursFor`, and the one definition of the token set; no DOM, no Angular). Also the **editor-only** clients, which live here but are never used by the viewer: `session-api.ts` and `tools-api.ts` (place search, the one tool still on the server) talk to our backend, and `mapillary-search.ts` (`MapillarySearch`) talks to `graph.mapillary.com` directly. |
+| `entry/` | Route `''`. `entry-page.ts` (`EntryPage`): the decision below, a re-export of `isPublishedPage` (the publish-time mark, which lives in `core/published-page.ts` so the viewer can use it too) and `WAITING_NOTICE_MS` (how long before the waiting line appears; it decides nothing). Eager, and deliberately small. Its CSS is load-bearing — read the comment in `entry-page.css` before changing it. |
 | `welcome/` | The front door, a lazy chunk reached only from `EntryPage`. `welcome-page.ts` (`WelcomePage`) and `dropped-files.ts`, which is the pure part: `readDroppedFiles` walks a dropped directory with `webkitGetAsEntry`, and `sortDrop` files each part under `media/`, keeps its nesting, and filters what a tour cannot contain. |
 | `viewer/` | `viewer-page.ts` (`ViewerPage`): loads config and tour, composes `map/`, `panorama/`, `stop/`. Routes `view` and `**`, and mounted in place by `EntryPage` at `''`. |
 | `map/`, `stop/` | The viewer's minimap (`map-pane.ts`, `route.ts`) and stop panel (`stop-panel.ts`). |
@@ -128,7 +128,7 @@ deadline — before deciding anything:
 | Unmarked, and the request is refused or dead (status 0), or answers 404, or answers 200 with something that is not a session summary | Reveal `ViewerPage` in place, at once. These are the signatures of a static host: a refused connection, no SPA rewrite, or `index.html` served for every path. |
 | Unmarked, `{"open": true, …}` | Navigate to `/edit`. |
 | Unmarked, `{"open": false}` | Render the welcome screen, its own lazy chunk. |
-| Unmarked, any other 4xx, or any 5xx | **Broken.** Show "The tour service answered with an error (524). Reload to try again." with the status in it. The viewer is not shown, nothing navigates, nothing retries. |
+| Unmarked, any other 4xx, or any 5xx | **Broken.** Show the error card: "The tour service answered with an error (524). Reload to try again." with the status in it, and no link (the start screen is this page). The viewer is not shown, nothing navigates, nothing retries. |
 | Unmarked, no answer yet | Nothing is decided and the viewer stays hidden. A wordless sprout loader is on screen from the first frame, and after `WAITING_NOTICE_MS` (5 s) it takes the label "Waiting for the tour service…" in place; it is information only, and goes when the answer comes or the page is left. |
 
 The design has had three forms, and the earlier ones are worth knowing
@@ -543,12 +543,14 @@ paints its own `background` and `font-size` from tokens and leaves `body`'s
 literals alone. A related rule covers the one object the two sides share: the
 `PANORAMA_VIEWER` token is `providedIn: 'root'`, so the editor's panorama pane
 and the viewer's use **one instance**. Marker colours reach it by
-`setMarkerColours`, called only from the viewer's `panorama-pane.ts`, and
-`destroy()` restores `DEFAULT_MARKER_COLOURS`; without that reset `/edit` →
-`/view` → `/edit` leaves the editor's markers in the tour's colours. Pinned in three
+`setMarkerColours`, called from the viewer's `panorama-pane.ts` with the tour's
+colours and from `editor/edit-panorama-pane.ts` with the fixed
+`EDITOR_MARKER_COLOURS` when it attaches, and `destroy()` restores
+`DEFAULT_MARKER_COLOURS`; without that reset `/edit` → `/view` → `/edit` could
+leave the editor's markers in the tour's colours. Pinned in three
 places: the reset by `panorama/mapillary-viewer.spec.ts` ("goes back to the
-defaults when destroyed"; the fake's `destroy()` cannot show it), the editor never
-calling the setter by `editor/edit-panorama-pane.spec.ts`, and the effect order by
+defaults when destroyed"; the fake's `destroy()` cannot show it), the editor
+setting its own palette, never the tour's, by `editor/edit-panorama-pane.spec.ts`, and the effect order by
 `panorama/panorama-pane.spec.ts`. The host-element rule is pinned by *"applies the
 tour theme to its own host, falling back to the default for a tour without one"* in
 `viewer/viewer-page.spec.ts`, which checks `--paper` on the host and its

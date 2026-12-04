@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { ErrorCard } from '../core/error-card';
+import { isPublishedPage } from '../core/published-page';
 import { SproutLoader } from '../core/sprout-loader';
 import { SessionApi, type SessionSummary } from '../core/session-api';
 import { ViewerPage } from '../viewer/viewer-page';
@@ -19,14 +21,9 @@ import { WelcomePage } from '../welcome/welcome-page';
  */
 export const WAITING_NOTICE_MS = 5_000;
 
-/**
- * Whether `publish.py` marked this page as a published site's `index.html`.
- * Presence is the signal (`<html data-published>`, no value). The on-disk
- * `dist/index.html` that the authoring host serves is deliberately unmarked.
- */
-export function isPublishedPage(doc: Document): boolean {
-  return 'published' in doc.documentElement.dataset;
-}
+// Re-exported: the routes import it from here. It lives in core/ so the
+// viewer, which this page imports, can use it too.
+export { isPublishedPage };
 
 /**
  * What '' resolves to: the one route that has to work out who is asking.
@@ -60,7 +57,7 @@ export function isPublishedPage(doc: Document): boolean {
   // is what lets the compiler turn this static import into a dynamic one
   // and give the welcome screen its own chunk. Using it anywhere outside
   // that block would silently pull it into the eager bundle.
-  imports: [ViewerPage, WelcomePage, SproutLoader],
+  imports: [ViewerPage, WelcomePage, SproutLoader, ErrorCard],
   templateUrl: './entry-page.html',
   styleUrl: './entry-page.css',
 })

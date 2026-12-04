@@ -20,10 +20,12 @@
   }
 } @else if (decision() === 'broken') {
   <!-- The backend exists and answered with an error; the viewer would sit in
-       front of a dead backend, so it is not shown. -->
-  <p class="broken" data-broken>
-    The tour service answered with an error ({{ brokenStatus() }}). Reload to try again.
-  </p>
+       front of a dead backend, so it is not shown. No link: the start screen
+       is this page, so reloading is the way back. -->
+  <app-error-card
+    data-broken
+    heading="The tour service has a problem"
+    message="The tour service answered with an error ({{ brokenStatus() }}). Reload to try again." />
 } @else {
   <!-- The front door, and the only branch an author with nothing open
        reaches. Deferred, so it is its own chunk: a published site's visitor

@@ -92,7 +92,7 @@
 /* The tokens are defined wherever the attribute appears (the editor's live
    preview carries it too); defining an inherited custom property is inert until
    something reads it, and the only readers are the viewer-scoped rules below,
-   so the welcome and entry pages keep Georgia and the editor keeps Libre Franklin. */
+   so the authoring screens (welcome, entry, editor, error card) keep Libre Franklin. */
 [data-type-pairing='georgia'] { --display: Georgia, 'Times New Roman', serif; --body: Georgia, 'Times New Roman', serif; --display-weight: 600; }
 [data-type-pairing='garamond'] { --display: 'EB Garamond', Georgia, serif; --body: 'EB Garamond', Georgia, serif; --display-weight: 600; }
 [data-type-pairing='franklin'] { --display: 'Libre Franklin', system-ui, sans-serif; --body: 'Libre Franklin', system-ui, sans-serif; --display-weight: 600; }
@@ -117,14 +117,16 @@ html, body { height: 100%; margin: 0; }
    flash white until it loads. So the published look (the tour's own page
    colour, written onto the html tag at publish time as --boot-paper, with the
    dark fallback for a publish that carried none) is the default, and the
-   authoring screens, which never carry the attribute, opt out below. The
-   viewer paints its own --paper once it mounts. */
+   authoring screens, which never carry the attribute, opt out below, taking
+   the landing page's Libre Franklin as well as its white. The viewer paints
+   its own --paper, and sets its own type pairing, once it mounts. */
 body {
   font-family: Georgia, 'Times New Roman', serif;
   background: var(--boot-paper, #14161a);
   color: #ecebe6;
 }
 html:not([data-published]) body {
+  font-family: 'Libre Franklin', system-ui, sans-serif;
   background: #fff;
   color: #1d1d1b;
 }
@@ -149,8 +151,9 @@ html:not([data-published]) body {
    surface for the Omeka panel, dropdowns, the defaults box, empty panes and
    tooltips; dialogs are plain white --ed-bg. The
    leaf green is decoration only: as text it is too pale, so --ed-leaf-text is
-   the one to use for links, focus and the selected row. */
-app-editor-page {
+   the one to use for links, focus and the selected row. The authoring error
+   card (core/error-card.ts) reads the same names, inside the editor or not. */
+app-editor-page, app-error-card {
   --ed-bg: #fff;
   --ed-raised: #faf9f6;
   --ed-ink: #1d1d1b;
