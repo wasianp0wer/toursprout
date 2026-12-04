@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { EditPanoramaPane } from './edit-panorama-pane';
+import { EDITOR_MARKER_COLOURS, EditPanoramaPane } from './edit-panorama-pane';
 import { EditorStore } from './editor-store';
 import { overlay, stop, tour } from './test-builders';
 import { PANORAMA_VIEWER } from '../panorama/panorama-pane';
@@ -58,8 +58,9 @@ describe('EditPanoramaPane', () => {
     expect(lastPlacements().map((p) => p.id)).toEqual(['o1']);
     expect(fake.markers[fake.markers.length - 1].map((m) => m.id)).toContain('n1');
     expect(fake.rerenders).toBeGreaterThan(0);
-    // The editor is never themed: this pane never sets marker colours.
-    expect(fake.markerColours).toBeNull();
+    // The editor's own palette, not the viewer's Nocturne default.
+    expect(fake.markerCalls.length).toBeGreaterThan(0);
+    expect(fake.markerCalls.every((c) => c.colours === EDITOR_MARKER_COLOURS)).toBe(true);
     fixture.destroy();
     expect(fake.destroyed).toBe(true);
   });

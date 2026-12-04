@@ -10,6 +10,17 @@ import { PANORAMA_VIEWER } from '../panorama/panorama-pane';
 import type { InWorldPlacement } from '../panorama/in-world-placement';
 import type { OverlayMarker } from '../panorama/panorama-viewer';
 import type { Overlay } from '../core/tour.models';
+import type { MarkerColours } from '../core/theme';
+
+/**
+ * The editor's marker palette. The editor is not tour-themed, so without this
+ * the viewer falls back to its Nocturne default and draws the selected marker
+ * in the old amber. Selected is bark, matching the edit map's selected marker
+ * (edit-map-pane.css); unselected markers stay blue.
+ */
+export const EDITOR_MARKER_COLOURS: MarkerColours = {
+  accent: '#8c5e4b', wayfinding: '#2f7fd4', destination: '#5fd08a',
+};
 
 /**
  * Keys the pane will act on. Heading keys are deliberately absent: a heading
@@ -104,6 +115,7 @@ export class EditPanoramaPane {
         // Left on, an arrow after a click on the street view also stepped to
         // another image and lost the panorama fix placement depends on.
         this.viewer.attach(this.container().nativeElement, this.config.mapillaryToken(), { keyboard: false });
+        this.viewer.setMarkerColours(EDITOR_MARKER_COLOURS);
         this.attached = true;
       }
       const bearing = untracked(() => this.store.currentStop()?.panorama.bearing ?? 0);
