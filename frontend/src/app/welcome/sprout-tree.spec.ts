@@ -53,6 +53,18 @@ describe('SproutTree', () => {
     expect(host.classList.contains('mirror')).toBe(false);
   });
 
+  it('draws each branch by its real length, not a rescaled one', async () => {
+    // `pathLength="1"` made Chrome rescale the dash every frame, and the
+    // rounding blinked the growing tip for a single frame at a time. Each
+    // branch carries its measured length (Chrome's getTotalLength) instead.
+    const host = await mountTree('left', ['text', 'image', 'sound', 'pin']);
+    const branches = [...host.querySelectorAll<SVGPathElement>('.branch')];
+
+    expect(branches.length).toBe(4);
+    expect(branches.map((b) => b.getAttribute('pathLength'))).toEqual([null, null, null, null]);
+    expect(branches.map((b) => b.style.getPropertyValue('--len'))).toEqual(['440', '156', '116', '98']);
+  });
+
   it('points every use at a definition inside its own svg', async () => {
     const host = await mountTree('left', ['text', 'image', 'sound', 'pin']);
     const svg = host.querySelector('svg')!;
