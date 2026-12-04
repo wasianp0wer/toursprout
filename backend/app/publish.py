@@ -11,7 +11,10 @@ other. Keeping tour media under `tour-data/media/` keeps them apart.
 
 Publishing reads two fields of the document: the tour's `icon`, which is
 written into the zip's `index.html` as the page's icon link, and its `title`,
-written in as the page's `<title>`.
+written in as the page's `<title>`. It also takes the tour's three boot
+colours from the caller (they are computed from the tour's theme in the
+editor, not stored in the document) and writes them onto the `<html>` tag,
+so the loader can be drawn in them before any script has run.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ from .models import Tour
 
 _HTML_TAG = re.compile(r"<html\b([^>]*)>", re.IGNORECASE)
 _TITLE = re.compile(r"<title\b[^>]*>.*?</title>", re.IGNORECASE | re.DOTALL)
+_HEX_COLOUR = re.compile(r"#[0-9a-f]{6}")
 _ICON_LINK = re.compile(r"""<link\b[^>]*\brel=["']icon["'][^>]*>""", re.IGNORECASE)
 
 
@@ -67,6 +71,43 @@ def set_icon(html: str, media_id: str) -> str:
     return _ICON_LINK.sub(lambda _: link, html, count=1)
 
 
+def set_boot_colours(html: str, paper: str, accent: str, muted: str) -> str:
+    """Write the tour's boot colours as custom properties on the `<html>` tag.
+
+    The icon loader on a published page is drawn before the viewer has loaded
+    the tour, so it cannot read the tour's theme; these properties carry the
+    colours it needs. They go on the `<html>` tag, appended to its `style` if
+    it has one, so they are in the first bytes the browser parses.
+
+    The values arrive as query strings and land inside an attribute, so each
+    must be exactly a lowercase `#rrggbb`. Anything else, in any one of the
+    three, and `html` is returned unchanged: the whole triple is dropped, never
+    escaped and written, because a page with some of the colours would paint a
+    mismatched loader. No normalising either: uppercase is refused too. A
+    no-op if there is no `<html` tag.
+
+    Not hardened against a literal `>` inside an attribute value: unreachable
+    for a file this project builds itself, so do not "fix" it.
+    """
+    if not all(_HEX_COLOUR.fullmatch(c) for c in (paper, accent, muted)):
+        return html
+    match = _HTML_TAG.search(html)
+    if match is None:
+        return html
+    props = f"--boot-paper: {paper}; --boot-accent: {accent}; --boot-muted: {muted}"
+    attrs = match.group(1)
+    existing = re.search(r"""\bstyle=(["'])(.*?)\1""", attrs, re.IGNORECASE | re.DOTALL)
+    if existing:
+        body = existing.group(2).rstrip().rstrip(";")
+        joined = f"{body}; {props}" if body else props
+        attrs = (
+            attrs[: existing.start(2)] + joined + attrs[existing.end(2) :]
+        )
+        return html[: match.start(1)] + attrs + html[match.end(1) :]
+    at = match.end(1)
+    return html[:at] + f' style="{props}"' + html[at:]
+
+
 def set_title(html: str, title: str) -> str:
     """Replace the first `<title>` element with one naming the tour.
 
@@ -94,7 +135,12 @@ class PublishError(Exception):
     """Publishing could not proceed. The message is shown to the author."""
 
 
-def build_site(session_path: Path, dist: Path, out_zip: Path) -> None:
+def build_site(
+    session_path: Path,
+    dist: Path,
+    out_zip: Path,
+    boot_colours: tuple[str, str, str] | None = None,
+) -> None:
     session_path, dist = Path(session_path), Path(dist)
 
     if not (session_path / "tour.json").is_file():
@@ -128,6 +174,10 @@ def build_site(session_path: Path, dist: Path, out_zip: Path) -> None:
                         data = set_icon(data.decode("utf-8"), tour.icon).encode("utf-8")
                     if tour.title:
                         data = set_title(data.decode("utf-8"), tour.title).encode("utf-8")
+                    if boot_colours:
+                        data = set_boot_colours(
+                            data.decode("utf-8"), *boot_colours
+                        ).encode("utf-8")
                 _add(zf, path, arc, data)
         for path in sorted(session_path.rglob("*")):
             if path.is_file() and not path.name.startswith("."):

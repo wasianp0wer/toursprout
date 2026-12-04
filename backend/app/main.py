@@ -885,11 +885,21 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         )
 
     @app.get("/api/session/publish")
-    def publish_site(session: CurrentSession) -> Response:
+    def publish_site(
+        session: CurrentSession,
+        paper: str | None = None,
+        accent: str | None = None,
+        muted: str | None = None,
+    ) -> Response:
+        # The editor's Publish link computes these from the tour's theme. All
+        # three or none: an old link carries none, and publishes as before.
+        # Validation is `set_boot_colours`' job, so a bad value is dropped
+        # there, never a 4xx here.
+        boot = (paper, accent, muted) if None not in (paper, accent, muted) else None
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "site.zip"
             try:
-                build_site(session.path, Path(cfg.frontend_dist), out)
+                build_site(session.path, Path(cfg.frontend_dist), out, boot)
             except PublishError as exc:
                 raise HTTPException(status_code=409, detail=str(exc)) from exc
             data = out.read_bytes()
