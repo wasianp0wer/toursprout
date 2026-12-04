@@ -16,7 +16,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(10, 12, 15, 0.72);
+  background: rgba(29, 29, 27, 0.45);
 }
 
 /* Much wider than CloseDialog's 32rem because the miniature has to be worth
@@ -33,15 +33,16 @@
   max-height: 100%;
   overflow-y: auto;
   padding: 1.5rem;
-  background: #171a1f;
-  border: 1px solid #343a44;
+  background: var(--ed-bg);
+  border: 1px solid var(--ed-line);
   border-radius: 6px;
-  color: #c9ccd3;
+  color: var(--ed-ink);
+  box-shadow: 0 8px 28px rgba(29, 29, 27, 0.12);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
-.theme h2 { margin: 0 0 0.25rem; font-size: 1.1rem; color: #e8b04b; letter-spacing: 0.03em; }
+.theme h2 { margin: 0 0 0.25rem; font-family: 'EB Garamond', Georgia, serif; font-weight: 600; font-size: 1.25rem; color: var(--ed-ink); }
 
 /* Controls on the left, miniature on the right, as the mockup had them. The
    miniature is FIRST in the markup and placed right by the grid, so that the
@@ -79,43 +80,43 @@ app-theme-preview {
 .actions .quiet {
   font: inherit;
   padding: 0.4rem 1rem;
-  background: #1c2026;
-  color: #c9ccd3;
-  border: 1px solid #343a44;
+  background: var(--ed-bg);
+  color: var(--ed-ink);
+  border: 1px solid var(--ed-field-edge);
   border-radius: 4px;
   cursor: pointer;
 }
-.actions .quiet:hover { border-color: #9aa0ab; }
-.theme h4 { margin: 0.25rem 0 0; font-size: 0.8rem; font-weight: 600; color: #9aa0ab; }
-.name { font-size: 0.8rem; color: #9aa0ab; }
+.actions .quiet:hover { border-color: var(--ed-leaf-text); }
+.theme h4 { margin: 0.25rem 0 0; font-size: 0.8rem; font-weight: 600; color: var(--ed-muted); }
+.name { font-size: 0.8rem; color: var(--ed-muted); }
 .colours { display: flex; flex-direction: column; gap: 0.35rem; }
 .row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.25rem 0.4rem; align-items: center; }
 .row .name { grid-column: 1; }
-.row .state { grid-column: 2 / 5; justify-self: end; font-size: 0.7rem; color: #6d7480; }
-.row .state[data-state='set'] { color: #e8b04b; }
+.row .state { grid-column: 2 / 5; justify-self: end; font-size: 0.7rem; color: var(--ed-muted); }
+.row .state[data-state='set'] { color: var(--ed-leaf-text); }
 .row .swatches { grid-column: 1; display: flex; gap: 0.25rem; }
 .swatch { width: 1.1rem; height: 1.1rem; padding: 0; border-radius: 50%; }
-.row input[type='color'] { grid-column: 2; width: 1.8rem; height: 1.5rem; padding: 0; border: 1px solid #343a44; background: none; }
+.row input[type='color'] { grid-column: 2; width: 1.8rem; height: 1.5rem; padding: 0; border: 1px solid var(--ed-field-edge); background: none; }
 .row .reset { grid-column: 3; padding: 0.1rem 0.4rem; }
-summary { font-size: 0.8rem; color: #9aa0ab; cursor: pointer; margin-bottom: 0.35rem; }
-.readout { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; color: #9aa0ab; display: flex; flex-direction: column; gap: 0.15rem; }
-/* Amber, the editor's own accent: a warning, never a block. */
-.readout .warn { color: #e8b04b; }
+summary { font-size: 0.8rem; color: var(--ed-muted); cursor: pointer; margin-bottom: 0.35rem; }
+.readout { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; color: var(--ed-muted); display: flex; flex-direction: column; gap: 0.15rem; }
+/* Error red, not the leaf: the leaf says "set" here, so a warning needs a different hue. Never a block. */
+.readout .warn { color: var(--ed-error); }
 .layouts { display: flex; flex-direction: column; gap: 0.25rem; }
 .layouts .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
 .layout-option { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.3rem; font-size: 0.7rem; }
-.layout-option[aria-pressed='true'] { border-color: #e8b04b; color: #e8b04b; }
+.layout-option[aria-pressed='true'] { border-color: var(--ed-leaf-text); color: var(--ed-leaf-text); background: var(--ed-leaf-pale); }
 .thumb { display: grid; width: 100%; height: 2rem; gap: 1px; }
-.thumb i { background: #343a44; display: block; }
-.thumb .p { grid-area: p; background: #4a5260; }
+.thumb i { background: var(--ed-line); display: block; }
+.thumb .p { grid-area: p; background: var(--ed-field-edge); }
 .thumb .m { grid-area: m; }
-.thumb .s { grid-area: s; background: #6d7480; }
+.thumb .s { grid-area: s; background: var(--ed-muted); }
 .thumb[data-thumb='widePanel'] { grid-template-columns: 2fr 1fr; grid-template-areas: "p s" "m s"; }
 .thumb[data-thumb='panelLeft'] { grid-template-columns: 1fr 2fr; grid-template-areas: "s p" "s m"; }
 .thumb[data-thumb='immersive'] { grid-template-columns: 3fr 2fr; grid-template-areas: "p p" "s m"; }
 
 .icon { display: flex; flex-direction: column; gap: 0.35rem; }
-.icon .hint { margin: 0; font-size: 0.8rem; color: #8b909a; }
+.icon .hint { margin: 0; font-size: 0.8rem; color: var(--ed-muted); }
 .icon .current { display: flex; align-items: center; gap: 0.75rem; }
-.icon img { object-fit: contain; border: 1px solid #343a44; border-radius: 4px; }
-.icon .problem { margin: 0; font-size: 0.8rem; color: #e8825b; }
+.icon img { object-fit: contain; border: 1px solid var(--ed-line); border-radius: 4px; }
+.icon .problem { margin: 0; font-size: 0.8rem; color: var(--ed-error); }

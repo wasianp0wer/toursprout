@@ -11,12 +11,14 @@ const RESTYLED = [
   'src/app/editor/inspector-pane.css',
   'src/app/editor/omeka-panel.css',
   'src/app/editor/media-field.css',
+  'src/app/editor/close-dialog.css',
+  'src/app/editor/theme-dialog.css',
 ];
 
 /** The old dark palette, lowercase. The rgba prefixes catch near-blacks written as a colour function. */
 const OLD = [
   '#0f1114', '#e8b04b', '#c9ccd3', '#1c2026', '#343a44', '#171a1f', '#9aa0ab', '#e8825b',
-  '#15181d', '#2a2f38', '#3a3f48', '#1b1e24', '#ecebe6', '#5c3a30', '#7fb069',
+  '#15181d', '#2a2f38', '#3a3f48', '#1b1e24', '#ecebe6', '#5c3a30', '#7fb069', '#4a5260', '#6d7480', '#8b909a',
   'rgba(15, 17, 20', 'rgba(10, 12, 15', 'rgba(0, 0, 0, 0.5)',
 ];
 

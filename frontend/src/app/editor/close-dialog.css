@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(10, 12, 15, 0.72);
+  background: rgba(29, 29, 27, 0.45);
 }
 
 .panel {
@@ -25,15 +25,16 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.5rem;
-  background: #171a1f;
-  border: 1px solid #343a44;
+  background: var(--ed-bg);
+  border: 1px solid var(--ed-line);
   border-radius: 6px;
-  color: #c9ccd3;
+  color: var(--ed-ink);
+  box-shadow: 0 8px 28px rgba(29, 29, 27, 0.12);
 }
 
-.panel h2 { margin: 0; font-size: 1.1rem; color: #e8b04b; letter-spacing: 0.03em; }
+.panel h2 { margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 600; font-size: 1.25rem; color: var(--ed-ink); }
 .warning { margin: 0; }
-.lead { margin: 0; color: #9aa0ab; }
+.lead { margin: 0; color: var(--ed-muted); }
 
 button { font: inherit; border-radius: 4px; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
@@ -43,19 +44,19 @@ button:disabled { opacity: 0.5; cursor: default; }
 .primary {
   align-self: flex-start;
   padding: 0.5rem 1rem;
-  background: #e8b04b;
-  color: #0f1114;
+  background: var(--ed-leaf-text);
+  color: #fff;
   border: none;
   font-weight: 600;
 }
 
-.kept { margin: 0; color: #7fb069; }
-.failed { margin: 0; color: #e8825b; }
+.kept { margin: 0; color: var(--ed-leaf-text); }
+.failed { margin: 0; color: var(--ed-error); }
 
-.acknowledge { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.9rem; color: #9aa0ab; }
+.acknowledge { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.9rem; color: var(--ed-muted); }
 
 .actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.25rem; }
 
 /* Deliberately the quietest thing here, and deliberately still obvious. */
-.quiet { padding: 0.4rem 0.9rem; background: transparent; color: #c9ccd3; border: 1px solid #343a44; }
-.danger { padding: 0.4rem 0.9rem; background: transparent; color: #e8825b; border: 1px solid #5c3a30; }
+.quiet { padding: 0.4rem 0.9rem; background: transparent; color: var(--ed-ink); border: 1px solid var(--ed-field-edge); }
+.danger { padding: 0.4rem 0.9rem; background: transparent; color: var(--ed-error); border: 1px solid var(--ed-error); }
