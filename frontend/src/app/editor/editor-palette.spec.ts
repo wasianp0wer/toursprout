@@ -51,6 +51,15 @@ describe('editor palette', () => {
     for (const old of OLD) expect(css, `${f} still has ${old}`).not.toContain(old);
   });
 
+  it.each([
+    ['src/app/editor/edit-map-pane.css', '.edit-map'],
+    ['src/app/editor/edit-panorama-pane.css', '.panorama'],
+  ])('%s sizes %s with the border inside its 100% box', (f, sel) => {
+    const rule = read(f).split('\n').find((l) => l.startsWith(`${sel} {`));
+    expect(rule, `no ${sel} rule`).toBeDefined();
+    expect(rule).toContain('box-sizing: border-box');
+  });
+
   it('defines the editor palette in styles.css', () => {
     const m = styles().match(/app-editor-page\s*\{([^}]*)\}/);
     expect(m, 'no app-editor-page rule').not.toBeNull();
