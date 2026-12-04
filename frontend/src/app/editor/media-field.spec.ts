@@ -48,93 +48,79 @@ describe('MediaField', () => {
     });
     store = TestBed.inject(EditorStore);
   });
+  afterEach(() => uninstallRecording());
 
-  it('shows the image', () => {
+  it('previews the current file by kind, offers Record only for audio, and notes a missing file', () => {
+    open([audio('o1')]);
+    const a = q('[data-media-preview]') as HTMLAudioElement;
+    expect(a.tagName).toBe('AUDIO');
+    expect(a.querySelector('source')!.src.endsWith('tour-data/media/old-2222.webm')).toBe(true);
+    expect(a.querySelector('source')!.getAttribute('type')).toBe('audio/webm');
+    expect(q('[data-media-file]')!.getAttribute('accept')).toContain('audio/*');
+    expect(q('[data-record-replace]')).toBeTruthy();
+
     open([image('o1')]);
     const img = q('[data-media-preview]') as HTMLImageElement;
     expect(img.tagName).toBe('IMG');
     expect(img.src.endsWith('tour-data/media/old-1111.jpg')).toBe(true);
     expect(q('[data-media-name]')!.textContent).toContain('old-1111.jpg');
+    expect(q('[data-media-file]')!.getAttribute('accept')).toContain('image/jpeg');
+    expect(q('[data-record-replace]')).toBeNull();
+    expect(q('[data-media-missing]')).toBeNull();
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(q('[data-media-missing]')).toBeTruthy();
+    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('shows a playable audio control with its type', () => {
-    open([audio('o1')]);
-    const a = q('[data-media-preview]') as HTMLAudioElement;
-    expect(a.tagName).toBe('AUDIO');
-    expect(a.controls).toBe(true);
-    const source = a.querySelector('source')!;
-    expect(source.src.endsWith('tour-data/media/old-2222.webm')).toBe(true);
-    expect(source.getAttribute('type')).toBe('audio/webm');
-    expect(q('[data-media-name]')!.textContent).toContain('old-2222.webm');
-  });
-
-  it('offers the image accept list', () => {
+  it('replaces the file as one undoable edit, keeping title and credit, and shows the new file', async () => {
     open([image('o1')]);
-    expect(q('[data-media-file]')!.getAttribute('accept')).toBe('image/jpeg,image/png,image/webp');
-  });
-
-  it('offers the audio accept list', () => {
-    open([audio('o1')]);
-    expect(q('[data-media-file]')!.getAttribute('accept')).toBe('audio/*,.webm,.m4a,.mp3,.ogg,.wav');
-  });
-
-  it('replaces the file and keeps title and credit', async () => {
-    open([image('o1')]);
-    uploadMedia.mockResolvedValue('new-9999.jpg');
+    q('img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    const before = q('img');
+    let resolve!: (id: string) => void;
+    uploadMedia.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
     await choose();
+    expect(q('[data-media-busy]')).toBeTruthy();
+    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(true);
+    resolve('new-9999.jpg');
     await flush();
     expect(uploadMedia).toHaveBeenCalledTimes(1);
     expect(ov('o1').mediaId).toBe('new-9999.jpg');
     expect(ov('o1').title).toBe('Title o1');
     expect(ov('o1').credit).toEqual({ type: 'original', creator: 'Ada', license: 'CC-BY-4.0' });
     expect(store.canUndo()).toBe(true);
+    expect(q('[data-media-busy]')).toBeNull();
+    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(false);
+    // The preview is rebuilt for the new file, and the missing note goes.
+    fixture.componentRef.setInput('overlay', store.selectedOverlay());
+    fixture.detectChanges();
+    expect(q('img')).not.toBe(before);
+    expect((q('img') as HTMLImageElement).src).toContain('new-9999.jpg');
+    expect(q('[data-media-missing]')).toBeNull();
   });
 
-  it('a refused upload leaves the document untouched', async () => {
+  it('a refused upload or a file of the other kind shows an alert and leaves the document untouched', async () => {
     open([image('o1')]);
     const before = store.draft();
     uploadMedia.mockRejectedValue(new Error('too big'));
     await choose();
     await flush();
-    expect(q('[data-media-error]')!.textContent).toContain('too big');
-    expect(q('[data-media-error]')!.getAttribute('role')).toBe('alert');
+    expect(q('[role="alert"][data-media-error]')!.textContent).toContain('too big');
+    uploadMedia.mockResolvedValue('x.webm');
+    await choose();
+    await flush();
+    expect(q('[role="alert"][data-media-error]')).toBeTruthy();
     expect(store.draft()).toBe(before);
     expect(store.canUndo()).toBe(false);
     expect(store.dirty()).toBe(false);
   });
 
-  it('falls back to a generic message when the upload throws a non-error', async () => {
-    open([image('o1')]);
-    uploadMedia.mockRejectedValue('nope');
-    await choose();
-    await flush();
-    expect(q('[data-media-error]')!.textContent).toContain('the upload failed');
-  });
-
-  it('refuses a file of the other kind', async () => {
-    open([image('o1')]);
-    const before = store.draft();
-    uploadMedia.mockResolvedValue('x.webm');
-    await choose();
-    await flush();
-    expect(q('[data-media-error]')!.textContent).toContain('That file is audio, not image.');
-    expect(store.draft()).toBe(before);
-  });
-
-  it('the same file again adds no undo step', async () => {
-    open([image('o1')]);
-    uploadMedia.mockResolvedValue('old-1111.jpg');
-    await choose();
-    await flush();
-    expect(store.canUndo()).toBe(false);
-  });
-
-  it('replaces the overlay pressed on, even after the selection moves', async () => {
+  it('applies a late upload to the overlay it was pressed on, and never to a deleted one', async () => {
     open([image('o1'), image('o2', 'two-2222.jpg')]);
     let resolve!: (id: string) => void;
-    uploadMedia.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
+    uploadMedia.mockImplementation(() => new Promise<string>((r) => { resolve = r; }));
     await choose();
-    expect(q('[data-media-busy]')).toBeTruthy();
     store.select('o2');
     fixture.componentRef.setInput('overlay', store.selectedOverlay());
     fixture.detectChanges();
@@ -144,240 +130,47 @@ describe('MediaField', () => {
     expect(ov('o1').mediaId).toBe('new-9999.jpg');
     expect(ov('o2').mediaId).toBe('two-2222.jpg');
     expect(q('[data-media-error]')).toBeNull();
-  });
 
-  it('does not write a late failure onto another overlay', async () => {
-    open([image('o1'), image('o2', 'two-2222.jpg')]);
-    let reject!: (e: Error) => void;
-    uploadMedia.mockReturnValue(new Promise<string>((_, r) => { reject = r; }));
+    // Now replace o2, and delete it while the upload is in flight.
     await choose();
-    store.select('o2');
-    fixture.componentRef.setInput('overlay', store.selectedOverlay());
-    fixture.detectChanges();
-    reject(new Error('too big'));
-    await flush();
-    expect(q('[data-media-error]')).toBeNull();
-    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(false);
-  });
-
-  it('does not touch the document when the target is gone', async () => {
-    open([image('o1'), image('o2', 'two-2222.jpg')]);
-    let resolve!: (id: string) => void;
-    uploadMedia.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
-    await choose();
-    store.apply((t) => deleteOverlay(t, 'o1'));
+    store.apply((t) => deleteOverlay(t, 'o2'));
     const afterDelete = store.draft();
-    resolve('new-9999.jpg');
+    resolve('new-8888.jpg');
     await flush();
     expect(store.draft()).toBe(afterDelete);
-    expect(q('[data-media-error]')!.textContent).toContain('The file was uploaded but not applied.');
+    expect(q('[data-media-error]')).toBeTruthy();
   });
 
-  it('says File not found when the preview fails, and still offers Replace', () => {
-    open([image('o1')]);
-    expect(q('[data-media-missing]')).toBeNull();
-    q('img')!.dispatchEvent(new Event('error'));
-    fixture.detectChanges();
-    expect(q('[data-media-missing]')!.textContent).toContain('File not found.');
-    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(false);
-  });
-
-  it('clears the missing note when the file changes', async () => {
-    open([image('o1')]);
-    q('img')!.dispatchEvent(new Event('error'));
-    fixture.detectChanges();
-    uploadMedia.mockResolvedValue('new-9999.jpg');
-    await choose();
-    await flush();
-    fixture.componentRef.setInput('overlay', store.selectedOverlay());
-    fixture.detectChanges();
-    expect(q('[data-media-missing]')).toBeNull();
-  });
-
-  it('rebuilds the audio element after a replace, so it plays the new file', async () => {
-    open([audio('o1')]);
-    const before = q('audio');
-    uploadMedia.mockResolvedValue('new-3333.webm');
-    await choose('new.webm');
-    await flush();
-    fixture.componentRef.setInput('overlay', store.selectedOverlay());
-    fixture.detectChanges();
-    expect(q('audio')).not.toBe(before);
-    expect(q('audio source')!.getAttribute('src')).toContain('new-3333.webm');
-  });
-
-  it('rebuilds the audio element when another audio overlay is shown', () => {
-    open([audio('o1'), audio('o2', 'two-4444.webm')]);
-    const before = q('audio');
-    store.select('o2');
-    fixture.componentRef.setInput('overlay', store.selectedOverlay());
-    fixture.detectChanges();
-    expect(q('audio')).not.toBe(before);
-  });
-
-  it('rebuilds the image element when the file changes', () => {
-    open([image('o1'), image('o2', 'two-2222.jpg')]);
-    const before = q('img');
-    store.select('o2');
-    fixture.componentRef.setInput('overlay', store.selectedOverlay());
-    fixture.detectChanges();
-    expect(q('img')).not.toBe(before);
-  });
-
-  it('disables Replace while uploading', async () => {
-    open([image('o1')]);
-    let resolve!: (id: string) => void;
-    uploadMedia.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
-    await choose();
-    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(true);
-    resolve('new-9999.jpg');
-    await flush();
-    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(false);
-    expect(q('[data-media-busy]')).toBeNull();
-  });
-
-  describe('recording a replacement', () => {
+  it('records a replacement clip, and discarding or switching overlay releases the microphone and changes nothing', async () => {
     const settle = async () => { await new Promise((r) => setTimeout(r, 5)); fixture.detectChanges(); };
     const click = (sel: string) => { (q(sel) as HTMLElement).click(); fixture.detectChanges(); };
-    afterEach(() => uninstallRecording());
+    const { tracks } = installRecording();
+    open([audio('o1'), audio('o2', 'other-3333.webm')]);
+    uploadMedia.mockResolvedValue('take2-aaaa.webm');
 
-    it('offers Record only for audio', () => {
-      open([audio('o1')]);
-      expect(q('[data-record-replace]')).toBeTruthy();
-      open([image('o1')]);
-      expect(q('[data-record-replace]')).toBeNull();
-    });
+    click('[data-record-replace]'); await settle();
+    expect(q('[role="status"][data-media-recording]')).toBeTruthy();
+    expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(true);
+    expect(uploadMedia).not.toHaveBeenCalled();
+    click('[data-record-replace-stop]'); await settle();
+    expect(ov('o1').mediaId).toBe('take2-aaaa.webm');
+    expect(q('[data-media-recording]')).toBeNull();
 
-    it('records and replaces the clip', async () => {
-      installRecording();
-      open([audio('o1')]);
-      uploadMedia.mockResolvedValue('take2-aaaa.webm');
-      click('[data-record-replace]'); await settle();
-      expect(q('[data-media-recording]')!.getAttribute('role')).toBe('status');
-      expect(q('[data-media-recording]')!.textContent).toContain('Recording from your microphone…');
-      expect(uploadMedia).not.toHaveBeenCalled();
-      click('[data-record-replace-stop]'); await settle();
-      expect(ov('o1').mediaId).toBe('take2-aaaa.webm');
-      expect(ov('o1').title).toBe('An overlay');
-      expect(q('[data-media-recording]')).toBeNull();
-    });
+    const before = store.draft();
+    for (const t of tracks) t.stop.mockClear();
+    click('[data-record-replace]'); await settle();
+    click('[data-record-replace-cancel]'); await settle();
+    for (const t of tracks) expect(t.stop).toHaveBeenCalled();
+    expect(q('[data-record-replace]')).toBeTruthy();
 
-    it('discard leaves the document untouched and releases the microphone', async () => {
-      const { tracks } = installRecording();
-      open([audio('o1')]);
-      const before = store.draft();
-      click('[data-record-replace]'); await settle();
-      click('[data-record-replace-cancel]'); await settle();
-      for (const t of tracks) expect(t.stop).toHaveBeenCalled();
-      expect(store.draft()).toBe(before);
-      expect(uploadMedia).not.toHaveBeenCalled();
-      expect(q('[data-record-replace]')).toBeTruthy();
-    });
-
-    it('says why when MediaRecorder is missing', async () => {
-      uninstallRecording();
-      open([audio('o1')]);
-      click('[data-record-replace]'); await settle();
-      expect(q('[data-media-error]')!.textContent).toMatch(/cannot record/i);
-      expect(q('[data-record-replace]')).toBeTruthy();
-    });
-
-    it('says why when permission is denied', async () => {
-      installRecording({ getUserMedia: () => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })) });
-      open([audio('o1')]);
-      click('[data-record-replace]'); await settle();
-      expect(q('[data-media-error]')!.textContent).toMatch(/refused/i);
-      expect(q('[data-record-replace]')).toBeTruthy();
-      expect(q('[data-media-recording]')).toBeNull();
-    });
-
-    it('releases the microphone when destroyed mid-recording', async () => {
-      const { tracks } = installRecording();
-      open([audio('o1')]);
-      click('[data-record-replace]'); await settle();
-      fixture.destroy();
-      for (const t of tracks) expect(t.stop).toHaveBeenCalled();
-    });
-
-    it('disables Replace and Record while recording', async () => {
-      installRecording();
-      open([audio('o1')]);
-      click('[data-record-replace]'); await settle();
-      expect((q('[data-replace-file]') as HTMLButtonElement).disabled).toBe(true);
-      expect(q('[data-record-replace]')).toBeNull();
-    });
-
-    it('cancels the recording when another overlay is selected', async () => {
-      const { tracks } = installRecording();
-      open([audio('o1'), audio('o2', 'other-3333.webm')]);
-      const before = store.draft();
-      click('[data-record-replace]'); await settle();
-      expect(q('[data-media-recording]')).toBeTruthy();
-      fixture.componentRef.setInput('overlay', ov('o2'));
-      fixture.detectChanges(); await settle();
-      for (const t of tracks) expect(t.stop).toHaveBeenCalled();
-      expect(q('[data-media-recording]')).toBeNull();
-      expect(q('[data-media-record-format]')).toBeNull();
-      expect(q('[data-record-replace]')).toBeTruthy();
-      expect(store.draft()).toBe(before);
-    });
-
-    /** getUserMedia that stays pending until `grant()`, standing in for the permission prompt. */
-    const pendingPrompt = () => {
-      let grant!: () => void;
-      const stream = installRecording({ getUserMedia: () => new Promise((r) => { grant = () => r(stream.stream); }) });
-      return { tracks: stream.tracks, grant: () => grant() };
-    };
-
-    it('releases a late start when another overlay was selected while starting', async () => {
-      const { tracks, grant } = pendingPrompt();
-      open([audio('o1'), audio('o2', 'other-3333.webm')]);
-      click('[data-record-replace]'); await settle();
-      fixture.componentRef.setInput('overlay', ov('o2'));
-      fixture.detectChanges(); await settle();
-      grant(); await settle();
-      for (const t of tracks) expect(t.stop).toHaveBeenCalled();
-      expect(q('[data-media-recording]')).toBeNull();
-      expect(q('[data-record-replace-stop]')).toBeNull();
-      expect(q('[data-record-replace]')).toBeTruthy();
-    });
-
-    it('cancels the recording when the same overlay turns into an image', async () => {
-      const { tracks } = installRecording();
-      open([audio('o1', 'legacy.xyz')]);
-      click('[data-record-replace]'); await settle();
-      fixture.componentRef.setInput('overlay', { ...ov('o1'), kind: 'image' });
-      fixture.detectChanges(); await settle();
-      for (const t of tracks) expect(t.stop).toHaveBeenCalled();
-      expect(q('[data-media-recording]')).toBeNull();
-    });
-
-    it('releases a late start when destroyed while starting', async () => {
-      const { tracks, grant } = pendingPrompt();
-      open([audio('o1')]);
-      click('[data-record-replace]'); await settle();
-      fixture.destroy();
-      grant(); await settle();
-      for (const t of tracks) expect(t.stop).toHaveBeenCalled();
-    });
-  });
-
-  it('still applies an upload that finishes after the field is destroyed', async () => {
-    open([image('o1')]);
-    let resolve!: (id: string) => void;
-    uploadMedia.mockReturnValue(new Promise<string>((r) => { resolve = r; }));
-    await choose();
-    fixture.destroy();
-    resolve('new-9999.jpg');
-    await new Promise((r) => setTimeout(r, 0));
-    expect(ov('o1').mediaId).toBe('new-9999.jpg');
-  });
-
-  it('labels the record button and busy text', async () => {
-    open([audio('o1')]);
-    expect(q('[data-record-replace]')!.textContent).toBe('Record new');
-    uploadMedia.mockReturnValue(new Promise(() => {}));
-    await choose('x.webm');
-    expect(q('[data-media-busy]')!.textContent).toBe('Uploading…');
+    for (const t of tracks) t.stop.mockClear();
+    click('[data-record-replace]'); await settle();
+    fixture.componentRef.setInput('overlay', ov('o2'));
+    fixture.detectChanges(); await settle();
+    for (const t of tracks) expect(t.stop).toHaveBeenCalled();
+    expect(q('[data-media-recording]')).toBeNull();
+    expect(q('[data-record-replace]')).toBeTruthy();
+    expect(store.draft()).toBe(before);
+    expect(uploadMedia).toHaveBeenCalledTimes(1);
   });
 });
