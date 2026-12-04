@@ -22,9 +22,11 @@ non-obvious calls were made, see the records in `docs/decisions/`
 
 ## Current state
 
-**Tests:** 719 backend (pytest), 867 frontend (Vitest, 38 files); lint and
-production build clean via `make check`, which exits 0 and prints `All checks
-passed!` (run on 2026-11-17, on `docs/publish-mark`). Eager bundle 2.17 MB raw
+**Tests:** 883 backend (pytest), 603 frontend (Vitest, 48 files; of those,
+96 are component tests that check behavior only, not copy or styling); lint
+and production build clean via `make check`, which exits 0 and prints `All
+checks passed!` (run on 2026-12-04, on `ui-test-reduction`). The bundle
+figures that follow are from the 2026-11-17 run. Eager bundle 2.17 MB raw
 / 375.52 kB transferred (2.15 MB / 372.22 kB before per-tour theming); the
 editor, welcome and unnamed lazy chunks print 122.46 / 12.57 / 10.14 kB raw,
 and the chunk paragraph below carries the same figures.
