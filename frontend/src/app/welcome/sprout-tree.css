@@ -1,0 +1,40 @@
+/* Fills the panel it sits in; the svg's `meet` alignment does the fitting. */
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* The right tree is the left one reflected, and runs 0.3s behind it. */
+:host(.mirror) svg { transform: scaleX(-1); }
+:host(.mirror) { --lag: 0.3s; }
+
+.branch { fill: none; stroke: #8c5e4b; stroke-linecap: round; }
+/* Own classes, so neither colour reaches the other (see the class comment). */
+.leaf { fill: #6cb04a; }
+.mark { fill: #fff; }
+
+/* Growth, from the mockup: branches draw by dash offset, leaves and marks pop
+   open from their base with a slight overshoot. Everything here is inside
+   `no-preference`, so reduced motion — and a tree without `grow` — get the
+   finished drawing with no animation at all. */
+@media (prefers-reduced-motion: no-preference) {
+  :host(.grow) .branch {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw var(--t, 1.1s) cubic-bezier(0.45, 0.05, 0.3, 1)
+      calc(var(--d, 0s) + var(--lag, 0s)) forwards;
+  }
+  :host(.grow) .pop {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    transform: scale(0);
+    animation: pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1)
+      calc(var(--d, 0s) + var(--lag, 0s)) forwards;
+  }
+}
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { to { transform: scale(1); } }

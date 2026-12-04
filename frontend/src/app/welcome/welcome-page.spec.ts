@@ -6,6 +6,9 @@ import { Router, provideRouter } from '@angular/router';
 import { WelcomePage } from './welcome-page';
 import type { ExampleSummary } from '../core/session-api';
 import { isBundleName, sortDrop } from './dropped-files';
+import { SproutTree } from './sprout-tree';
+import { GUIDES, guideHref } from '../guides/guides';
+import { By } from '@angular/platform-browser';
 
 /**
  * A File carrying the relative path a directory picker would have given it.
@@ -713,18 +716,81 @@ describe('WelcomePage', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('lists the guides as inert text under a note that they are unwritten', async () => {
+  it('links the five guides, in order, each opening in a new tab', async () => {
     await mount([]);
 
-    const guides = q('[data-guides]')!;
-    const titles = [...guides.querySelectorAll('li')].map((li) => li.textContent?.trim());
-    expect(titles).toEqual([
-      'Getting started', 'Stops and narration', 'Placing a photograph',
-      'Finding panoramas', 'Publishing your tour',
-    ]);
-    // Visible but inert, by the author's decision: nothing here navigates or
-    // takes a click, so nothing can lead to a page that does not exist.
-    expect(guides.querySelectorAll('a, button').length).toBe(0);
-    expect(guides.textContent).toMatch(/not written yet/i);
+    const links = [...q('[data-guides]')!.querySelectorAll('a')] as HTMLAnchorElement[];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(GUIDES.map((g) => guideHref(g.slug)));
+    expect(links.map((a) => a.textContent?.trim())).toEqual(GUIDES.map((g) => g.title));
+    for (const a of links) {
+      expect(a.getAttribute('target')).toBe('_blank');
+      expect(a.getAttribute('rel')).toContain('noopener');
+    }
+    expect(el.textContent).not.toMatch(/not written yet/i);
+  });
+
+  it('leaves a space between guide links, so the line can wrap between them', async () => {
+    // Angular drops whitespace-only text between elements, and each link is
+    // `nowrap`: without a real space the five run together as one unbreakable
+    // word and spill out of the column instead of wrapping.
+    await mount([]);
+    // Collapsed as the browser collapses it: one space or several reads the same.
+    const text = q('[data-guides]')!.textContent!.replace(/\s+/g, ' ');
+    for (let i = 1; i < GUIDES.length; i++) {
+      expect(text).toContain(`${GUIDES[i - 1].title} ${GUIDES[i].title}`);
+    }
+  });
+
+  it('is headed by the name and the logo', async () => {
+    await mount([]);
+    expect(q('h1')?.textContent?.trim()).toBe('Toursprout');
+    expect(q('img[data-logo]')?.getAttribute('src')).toBe('favicon.png');
+  });
+
+  it('offers a .tsp in the drop zone and never mentions .zip', async () => {
+    await mount([]);
+    const zone = q('[data-drop-zone]')!.textContent!;
+    expect(zone).toContain('.tsp');
+    expect(zone).not.toContain('.zip');
+  });
+
+  it('puts a tree either side, each with its own order of marks', async () => {
+    await mount([]);
+    const trees = fixture.debugElement.queryAll(By.directive(SproutTree));
+    expect(trees.map((t) => t.nativeElement.getAttribute('data-tree'))).toEqual(['left', 'right']);
+    const marks = trees.map((t) => (t.componentInstance as SproutTree).marks());
+    expect(marks[0]).toEqual(['text', 'image', 'sound', 'pin']);
+    expect(marks[1]).toEqual(['sound', 'pin', 'text', 'image']);
+  });
+
+  it('labels the rows, offering a finished tour only when there is one', async () => {
+    await mount([FAIRFAX]);
+    const labels = () => [...el.querySelectorAll('[data-row-label]')].map((l) => l.textContent?.trim());
+    expect(labels()).toEqual(['Start an empty tour', 'Recover a tour', 'See a finished tour']);
+    expect(q('[data-example="fairfax-old-town"]')?.textContent).toMatch(/Old Town Fairfax\s*open →/);
+  });
+
+  it('leaves the finished-tour row out when there are no examples', async () => {
+    await mount([]);
+    const labels = [...el.querySelectorAll('[data-row-label]')].map((l) => l.textContent?.trim());
+    expect(labels).toEqual(['Start an empty tour', 'Recover a tour']);
+    expect(q('[data-new-tour]')).toBeTruthy();
+    expect(q('[data-reattach]')).toBeTruthy();
+  });
+
+  it('shows an error without re-growing the trees or locking the controls', async () => {
+    await mount([]);
+    const before = [...el.querySelectorAll('app-sprout-tree')];
+    expect(before.length).toBe(2);
+
+    await drop(fileTransfer([new File(['z'], 'junk.zip')]));
+    http.expectOne('/api/session/import').flush(
+      { detail: 'that .zip has no tour.json' }, { status: 400, statusText: 'Bad Request' });
+    await settle();
+
+    expect(q('[data-error]')).toBeTruthy();
+    for (const tree of before) expect(tree.isConnected).toBe(true);
+    expect([...el.querySelectorAll('app-sprout-tree')]).toEqual(before);
+    expect((q('[data-new-tour]') as HTMLButtonElement).disabled).toBe(false);
   });
 });

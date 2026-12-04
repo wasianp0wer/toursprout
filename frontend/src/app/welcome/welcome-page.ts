@@ -4,22 +4,8 @@ import { SessionApi, type ExampleSummary, type SessionSummary } from '../core/se
 import {
   filesWithPaths, isBundleName, readDroppedFiles, sortDrop, type DroppedFile,
 } from './dropped-files';
-
-/**
- * The guides, in the order the author chose. Present and placed, pointing
- * nowhere: by the author's decision they are visible but inert, rather than a
- * stubbed `/guides` route or links into the repository's own markdown, so the
- * eventual handbook has somewhere to land and nothing claims today to lead
- * anywhere. They are rendered as plain text, not anchors, because an anchor
- * that does nothing is a promise the screen cannot keep.
- */
-const GUIDE_TITLES = [
-  'Getting started',
-  'Stops and narration',
-  'Placing a photograph',
-  'Finding panoramas',
-  'Publishing your tour',
-] as const;
+import { GUIDES, guideHref } from '../guides/guides';
+import { SproutTree, type Mark } from './sprout-tree';
 
 /**
  * The front door: the only screen that can get a tour into the session.
@@ -40,17 +26,29 @@ const GUIDE_TITLES = [
  * real care on them — "a hidden file cannot be part of a tour:
  * media/.hidden.jpg" names the file and the rule — and a generic "import
  * failed" in their place would throw all of it away.
+ *
+ * It is also the first thing a reviewer sees, so it is dressed from the logo:
+ * white, with a sprouting tree in a pale green panel either side, the leaves
+ * marked with what a tour is made of. The trees and the fade of the column
+ * are decoration. The controls are live from the first frame, and nothing the
+ * screen does afterwards (a refusal appearing, say) makes the trees grow again.
+ *
+ * The guides are linked from the foot of the column and open in a new tab:
+ * coming back to `/` would re-run the entry page's session probe, which is
+ * slow on the host, and a new tab leaves this screen exactly where it was.
  */
 @Component({
   selector: 'app-welcome-page',
+  imports: [SproutTree],
   templateUrl: './welcome-page.html',
   styleUrl: './welcome-page.css',
   // A drag released anywhere but the drop zone is the browser's to handle,
   // and what it does is navigate to the file — on the one screen whose job
   // is a first impression, the app would simply vanish and be replaced by a
-  // `.zip` download or a page of raw JSON. The window hears every drag that
-  // misses, so the refusal belongs here rather than on the zone. The zone's
-  // own handler runs first and does the importing; see `blockStrayDrag`.
+  // download of the `.tsp` or a page of raw JSON. The window hears every drag
+  // that misses, so the refusal belongs here rather than on the zone. The
+  // zone's own handler runs first and does the importing; see
+  // `blockStrayDrag`.
   host: {
     '(window:dragover)': 'blockStrayDrag($event)',
     '(window:drop)': 'blockStrayDrag($event)',
@@ -63,7 +61,13 @@ export class WelcomePage {
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private readonly folderPicker = viewChild<ElementRef<HTMLInputElement>>('folderPicker');
 
-  protected readonly guides = GUIDE_TITLES;
+  protected readonly guides = GUIDES;
+  protected readonly guideHref = guideHref;
+
+  /** One of each mark per tree, in a different order on each side, so the
+   * same mark never sits in the matching place on both. */
+  protected readonly leftMarks: readonly Mark[] = ['text', 'image', 'sound', 'pin'];
+  protected readonly rightMarks: readonly Mark[] = ['sound', 'pin', 'text', 'image'];
 
   /** The examples the backend has. Empty is the normal state for every author
    * but this one, and the screen must still read correctly. */
@@ -122,7 +126,7 @@ export class WelcomePage {
    *   selected text into a box is a thing every other text box on the
    *   machine does, and `[data-new-title]` is a box an author may well drop
    *   a tour's name into. Only for a drag carrying no files, though: a
-   *   `.zip` released on the title box is still the navigation this guard
+   *   `.tsp` released on the title box is still the navigation this guard
    *   exists to stop, the exemption would leave both of its events
    *   unanswered, and the default for a file dropped on a text input is
    *   browser-dependent. The box is small and the odds are low, but this

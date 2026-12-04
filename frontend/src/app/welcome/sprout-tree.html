@@ -1,0 +1,54 @@
+<!-- viewBox and alignment from the mockup: the drawing is scaled to fit its
+     panel and pinned to the bottom-left corner (bottom-right once mirrored). -->
+<svg viewBox="0 120 410 460" preserveAspectRatio="xMinYMax meet" focusable="false">
+  <defs>
+    <g [attr.id]="id('m-text')"><path d="M-9 -8 H9 V-4 H2 V9 H-2 V-4 H-9Z" /></g>
+    <g [attr.id]="id('m-image')">
+      <rect x="-10" y="-9" width="20" height="18" rx="2" />
+      <path d="M-7 6 L-2 0 L1 3 L4 -1 L8 6Z" fill="#6cb04a" />
+    </g>
+    <g [attr.id]="id('m-sound')">
+      <path d="M-10 -4 H-5 L2 -10 V10 L-5 4 H-10Z" />
+      <path d="M5 -6 Q11 0 5 6" stroke="#fff" stroke-width="2.4" fill="none" />
+    </g>
+    <g [attr.id]="id('m-pin')">
+      <path d="M0 11 C -5 4, -8 0, -8 -3 A8 8 0 1 1 8 -3 C 8 0, 5 4, 0 11Z" />
+      <circle cx="0" cy="-3" r="3" fill="#6cb04a" />
+    </g>
+    <path [attr.id]="id('leaf')" d="M0 0 C 6 -22, 40 -34, 70 -20 C 58 6, 26 18, 0 0 Z" />
+  </defs>
+
+  <!-- Trunk, then the three side branches. `pathLength="1"` lets one dash of
+       length 1 draw any of them, whatever its real length. -->
+  <path class="branch" pathLength="1" style="--d: 0.1s; --t: 1.3s" stroke-width="26"
+        d="M -30 620 C 60 580, 120 520, 150 440 C 175 370, 170 320, 200 270" />
+  <path class="branch" pathLength="1" style="--d: 0.75s; --t: 0.7s" stroke-width="13"
+        d="M 160 412 C 210 400, 260 390, 300 350" />
+  <path class="branch" pathLength="1" style="--d: 0.9s; --t: 0.7s" stroke-width="12"
+        d="M 166 340 C 120 320, 90 310, 70 280" />
+  <path class="branch" pathLength="1" style="--d: 1.05s; --t: 0.6s" stroke-width="10"
+        d="M 196 282 C 220 260, 250 250, 280 234" />
+
+  <g transform="translate(300 350) rotate(-20) scale(1.5)">
+    <g class="pop" style="--d: 1.3s"><use class="leaf" data-leaf [attr.href]="ref('leaf')" /></g>
+  </g>
+  <g transform="translate(70 280) rotate(-130) scale(1.5)">
+    <g class="pop" style="--d: 1.5s"><use class="leaf" data-leaf [attr.href]="ref('leaf')" /></g>
+  </g>
+  <g transform="translate(280 234) rotate(-35) scale(1.4)">
+    <g class="pop" style="--d: 1.65s"><use class="leaf" data-leaf [attr.href]="ref('leaf')" /></g>
+  </g>
+  <g transform="translate(200 270) rotate(-80) scale(1.6)">
+    <g class="pop" style="--d: 1.8s"><use class="leaf" data-leaf [attr.href]="ref('leaf')" /></g>
+  </g>
+
+  @for (slot of slots; track $index) {
+    <g [attr.transform]="'translate(' + slot.x + ' ' + slot.y + ')'">
+      <g class="pop" [style.--d]="slot.delay">
+        <g class="mark" data-mark [attr.transform]="markTransform()">
+          <use [attr.href]="ref('m-' + marks()[$index])" />
+        </g>
+      </g>
+    </g>
+  }
+</svg>
