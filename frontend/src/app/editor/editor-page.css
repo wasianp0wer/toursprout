@@ -1,5 +1,4 @@
 :host { display: block; height: 100vh; overflow: hidden; background: var(--ed-bg); color: var(--ed-ink); font-family: 'Libre Franklin', system-ui, sans-serif; }
-.fatal { padding: 2rem; }
 
 /* One viewport-tall shell: header on top, then three columns that share the
    rest. The map and the panorama must be visible together, so neither sits

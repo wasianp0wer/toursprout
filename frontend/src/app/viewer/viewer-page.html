@@ -1,5 +1,11 @@
-@if (error()) {
-  <p class="fatal" data-error>{{ error() }}</p>
+@if (error(); as e) {
+  @if (published) {
+    <p class="fatal" data-error>{{ e.heading }}. {{ e.message }}</p>
+  } @else {
+    <app-error-card data-error [heading]="e.heading" [message]="e.message">
+      <a routerLink="/">Go to the start screen</a>
+    </app-error-card>
+  }
 } @else if (ready()) {
   <main class="layout" data-ready>
     <section class="panorama-slot">

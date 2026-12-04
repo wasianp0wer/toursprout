@@ -177,6 +177,8 @@ describe('EditorPage', () => {
     await settle();
     const unreachable = q('[data-error]')?.textContent;
     expect(unreachable).toBeTruthy();
+    // The way back is a link, not an instruction to reload.
+    expect(q('[role=alert] a[href="/"]')).not.toBeNull();
 
     // The session answers but its tour.json does not: a stale proxy.
     create();
@@ -188,6 +190,7 @@ describe('EditorPage', () => {
     const unreadable = q('[data-error]')?.textContent;
     expect(unreadable).toBeTruthy();
     expect(unreadable).not.toBe(unreachable);
+    expect(q('[role=alert] a[href="/"]')).not.toBeNull();
 
     // A failed config request is not fatal.
     await mountOpen(OPEN, () =>

@@ -24,7 +24,6 @@
   /* It is invisible, not inert: nothing of it should be clickable. */
   pointer-events: none;
 }
-.broken { padding: 2rem; color: #b3261e; background: #fff; }
 /* Over the invisible viewer, not beside it: it must not move the viewer's box.
    White, because the viewer under it is invisible and the page behind is the
    body's. */

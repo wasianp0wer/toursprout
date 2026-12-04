@@ -1,7 +1,9 @@
 @if (loading()) {
   <app-sprout-loader label="Opening the editor…" />
-} @else if (error()) {
-  <p class="fatal" data-error>{{ error() }}</p>
+} @else if (error(); as e) {
+  <app-error-card data-error [heading]="e.heading" [message]="e.message">
+    <a routerLink="/">Go to the start screen</a>
+  </app-error-card>
 } @else if (open()) {
   <section class="shell" data-shell>
     <header>

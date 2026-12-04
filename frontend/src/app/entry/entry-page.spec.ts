@@ -136,6 +136,7 @@ describe('EntryPage', () => {
 
       const broken = (fixture.nativeElement as HTMLElement).querySelector('[data-broken]');
       expect(broken?.textContent).toContain(String(status));
+      expect((fixture.nativeElement as HTMLElement).querySelector('[role=alert]')).not.toBeNull();
       expect(viewerWrapper(fixture)).toBeNull();
       http.expectNone((r) => r.url.startsWith('/api'));
     }

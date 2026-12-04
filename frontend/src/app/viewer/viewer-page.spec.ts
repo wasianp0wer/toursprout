@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { ViewerPage } from './viewer-page';
 import { PANORAMA_VIEWER } from '../panorama/panorama-pane';
 import { FakeViewer } from '../panorama/fake-viewer';
@@ -29,6 +30,7 @@ describe('ViewerPage', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: PANORAMA_VIEWER, useValue: new FakeViewer() },
       ],
     });
@@ -88,10 +90,22 @@ describe('ViewerPage', () => {
       expect(el.querySelector('[data-error]')?.textContent?.trim()).toBeTruthy();
       expect(el.querySelector('[data-ready]')).toBeNull();
       expect(el.querySelector('[data-loader]')).toBeNull();
+      // An authoring page offers the way back to the start screen.
+      expect(el.querySelector('[role=alert] a[href="/"]')).not.toBeNull();
     }
     // A 404 means the backend answered, so it needs a different fix.
     expect(missing.querySelector('[data-error]')!.textContent)
       .not.toBe(offline.querySelector('[data-error]')!.textContent);
+
+    // A published site is someone else's tour: no way into the authoring app.
+    document.documentElement.setAttribute('data-published', '');
+    try {
+      const published = await failWith((req) => req.error(new ProgressEvent('network')));
+      expect(published.querySelector('[data-error]')?.textContent?.trim()).toBeTruthy();
+      expect(published.querySelector('a[href="/"]')).toBeNull();
+    } finally {
+      document.documentElement.removeAttribute('data-published');
+    }
   });
 
   it('renders the loaded tour with its credits, linking only those that have a URL', async () => {
