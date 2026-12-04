@@ -9,14 +9,24 @@
   <section class="start">
     <!-- Each block fades up in turn on load. Opacity and transform only:
          nothing here waits for the fade, so a drop or a click at t=0 works. -->
-    <img class="logo fade" style="--d: 0.1s" src="favicon.png" width="64" height="64" alt="" data-logo />
+    <img
+      class="logo fade"
+      style="--d: 0.1s"
+      src="favicon.png"
+      width="64"
+      height="64"
+      alt=""
+      data-logo
+    />
 
     <div class="fade" style="--d: 0.25s">
       <!-- Named for the application, by the author's decision: this is the
            front door and the first thing a reviewer sees. The published
            site never shows this screen, so its title stays the tour's. -->
       <h1>Toursprout</h1>
-      <p class="lead">Build a walking tour: stops on a map, with street views, old photographs and narration.</p>
+      <p class="lead">
+        An out-of-the-box digital humanities tool for building interactive walking tours.
+      </p>
     </div>
 
     <!-- The largest control on the screen, by the author's choice of mockup:
@@ -35,8 +45,8 @@
            (`isBundleName`), but never advertised: two kinds of tour file on
            this screen is the confusion the new extension exists to end. -->
       <p class="drop-detail">
-        A Toursprout file (<code>.tsp</code>), or a <code>tour.json</code>
-        with its <code>media</code> folder
+        A Toursprout file (<code>.tsp</code>), or a <code>tour.json</code> with its
+        <code>media</code> folder
       </p>
       <!-- For anyone who would rather pick than drag. Two inputs, because
            one cannot offer both: a plain file input cannot preserve the
@@ -49,7 +59,13 @@
         <button type="button" class="browse" data-browse [disabled]="busy()" (click)="browse()">
           choose files
         </button>
-        <button type="button" class="browse" data-browse-folder [disabled]="busy()" (click)="browseFolder()">
+        <button
+          type="button"
+          class="browse"
+          data-browse-folder
+          [disabled]="busy()"
+          (click)="browseFolder()"
+        >
           choose a folder
         </button>
       </span>
@@ -167,7 +183,8 @@
           <!-- The space is the line's break opportunity: Angular drops the
                template's own whitespace between elements, and each link is
                `nowrap`. -->
-          <a [href]="guideHref(guide.slug)" target="_blank" rel="noopener">{{ guide.title }}</a>{{ $last ? '' : ' ' }}
+          <a [href]="guideHref(guide.slug)" target="_blank" rel="noopener">{{ guide.title }}</a
+          >{{ $last ? '' : ' ' }}
         }
       </p>
     </div>
