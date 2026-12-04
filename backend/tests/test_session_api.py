@@ -318,6 +318,7 @@ def test_importing_rubbish_is_a_400_and_keeps_the_open_tour(client):
                     files={"file": ("x.zip", b"not a zip", "application/zip")},
                     data={"force": "true"})
     assert r.status_code == 400
+    assert "not a Toursprout bundle (.tsp)" in r.json()["detail"]
     assert client.get("/api/session").json()["title"] == "Keep Me"
 
 
