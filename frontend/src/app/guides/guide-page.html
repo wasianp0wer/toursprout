@@ -1,13 +1,17 @@
 <header class="masthead">
   <img src="favicon.png" width="32" height="32" alt="" />
-  <span>Toursprout</span>
+  <a href="/" class="site-title" aria-label="Toursprout home">
+    <span>Toursprout</span>
+  </a>
 </header>
 <div class="layout">
   <nav class="guide-nav" aria-label="Guides" data-guide-nav>
     <ul>
       @for (g of guides; track g.slug) {
         <li>
-          <a [href]="href(g.slug)" [attr.aria-current]="g === guide() ? 'page' : null">{{ g.title }}</a>
+          <a [href]="href(g.slug)" [attr.aria-current]="g === guide() ? 'page' : null">{{
+            g.title
+          }}</a>
         </li>
       }
     </ul>
@@ -28,7 +32,9 @@
         <h1>Guides</h1>
         <ul>
           @for (g of guides; track g.slug) {
-            <li><a [href]="href(g.slug)">{{ g.title }}</a></li>
+            <li>
+              <a [href]="href(g.slug)">{{ g.title }}</a>
+            </li>
           }
         </ul>
       </section>
