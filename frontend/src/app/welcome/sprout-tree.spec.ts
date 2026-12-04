@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SproutTree, resetGrowthForTests, type Mark } from './sprout-tree';
@@ -29,6 +29,10 @@ function markHrefs(host: HTMLElement): (string | null)[] {
 }
 
 describe('SproutTree', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     resetGrowthForTests();
     TestBed.configureTestingModule({ imports: [SproutTree, BothTrees] });
@@ -98,6 +102,27 @@ describe('SproutTree', () => {
 
     const second = await mountTree('left', ['text', 'image', 'sound', 'pin']);
     expect(second.classList.contains('grow')).toBe(false);
+  });
+
+  it('drops grow once the growth is over, so hiding and showing does not replay it', async () => {
+    // A panel hidden below 52rem cancels its animations, and they would start
+    // again from nothing when it is shown. Without `grow` there is nothing
+    // to restart: the finished drawing is all that is left.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const fixture = TestBed.createComponent(BothTrees);
+    fixture.detectChanges();
+    const trees = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-sprout-tree')];
+    expect(trees.map((t) => t.classList.contains('grow'))).toEqual([true, true]);
+
+    // The left tree's last mark is still popping at 2.9s...
+    vi.advanceTimersByTime(2800);
+    fixture.detectChanges();
+    expect(trees.map((t) => t.classList.contains('grow'))).toEqual([true, true]);
+
+    // ...and the right tree's, 0.3s behind, is done by 3.2s.
+    vi.advanceTimersByTime(600);
+    fixture.detectChanges();
+    expect(trees.map((t) => t.classList.contains('grow'))).toEqual([false, false]);
   });
 
   it('grows both trees when they arrive in the same render', async () => {

@@ -1,4 +1,4 @@
-import { Component, afterNextRender, computed, input } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 
 /** The four marks a leaf can carry: what a tour is made of. */
 export type Mark = 'text' | 'image' | 'sound' | 'pin';
@@ -17,6 +17,12 @@ let grownThisVisit = false;
 export function resetGrowthForTests(): void {
   grownThisVisit = false;
 }
+
+/**
+ * How long the growth lasts, from the first render: the last mark pops at
+ * 2.35s for 0.55s, and the right tree runs 0.3s behind (3.2s), plus a margin.
+ */
+const GROWTH_MS = 3300;
 
 /** Hands each tree on the page its own id prefix. */
 let nextTree = 0;
@@ -49,6 +55,11 @@ let nextTree = 0;
  * that render, so the flag is set only after it, not by whichever tree is
  * constructed first. Without the `grow` class, and under
  * `prefers-reduced-motion: reduce`, the tree is drawn in its final state.
+ *
+ * `grow` comes off again once the growth is over (`GROWTH_MS`). It has to:
+ * below 52rem the panels are `display: none`, which cancels a CSS animation,
+ * and showing them again would restart it from nothing — a second growth in
+ * the same visit, from nothing more than resizing the window.
  */
 @Component({
   selector: 'app-sprout-tree',
@@ -58,7 +69,7 @@ let nextTree = 0;
     'aria-hidden': 'true',
     '[attr.data-tree]': 'side()',
     '[class.mirror]': "side() === 'right'",
-    '[class.grow]': 'grow',
+    '[class.grow]': 'grow()',
   },
 })
 export class SproutTree {
@@ -66,8 +77,9 @@ export class SproutTree {
   /** One mark per leaf, in slot order a–d. */
   readonly marks = input.required<readonly Mark[]>();
 
-  protected readonly grow = !grownThisVisit;
+  protected readonly grow = signal(!grownThisVisit);
   private readonly uid = `t${++nextTree}`;
+  private readonly destroyRef = inject(DestroyRef);
 
   /** The un-mirror transform, on the right tree only. */
   protected readonly markTransform = computed(() => (this.side() === 'right' ? 'scale(-1 1)' : null));
@@ -82,7 +94,12 @@ export class SproutTree {
   ] as const;
 
   constructor() {
-    afterNextRender(() => { grownThisVisit = true; });
+    afterNextRender(() => {
+      grownThisVisit = true;
+      if (!this.grow()) return;
+      const done = setTimeout(() => this.grow.set(false), GROWTH_MS);
+      this.destroyRef.onDestroy(() => clearTimeout(done));
+    });
   }
 
   /** This tree's id for a definition, `m-text` becoming `m-text-t1`. */
