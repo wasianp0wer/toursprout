@@ -231,8 +231,19 @@ describe('ViewerPage', () => {
     const css = readFileSync(join(process.cwd(), 'src/app/viewer/viewer-page.css'), 'utf8');
 
     it('paints the page colour on the host so body never shows through', () => {
-      expect(css).toMatch(/:host\s*\{[^}]*background:\s*var\(--boot-paper,\s*var\(--paper\)\)/);
+      expect(css).toMatch(/:host\s*\{[^}]*background:\s*var\(--paper\)/);
       expect(css).toMatch(/:host\s*\{[^}]*min-height:\s*100vh/);
+    });
+
+    it('reads --boot-paper only in the loading state', () => {
+      // --boot-paper is inherited from <html> for the page's whole life, so
+      // on the loaded host it would beat a newer live --paper.
+      const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      const withBoot = [...bare.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+        .filter((m) => m[2].includes('--boot-paper'));
+      expect(withBoot.length).toBeGreaterThan(0);
+      for (const m of withBoot) expect(m[1].trim()).toMatch(/app-icon-loader$/);
+      expect(bare).toMatch(/app-icon-loader\s*\{[^}]*background:\s*var\(--boot-paper,\s*var\(--paper\)\)/);
     });
 
     it('defines a grid for every layout name', () => {
