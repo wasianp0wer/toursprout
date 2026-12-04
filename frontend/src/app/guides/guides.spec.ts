@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUIDES, guideBySlug } from './guides';
+import { GUIDES, guideBySlug, guideHref } from './guides';
 
 describe('guide registry', () => {
   it('lists the five guides in reading order', () => {
@@ -32,5 +32,9 @@ describe('guide registry', () => {
     expect(guideBySlug('')).toBeUndefined();
     expect(guideBySlug(null)).toBeUndefined();
     expect(guideBySlug(undefined)).toBeUndefined();
+  });
+
+  it('builds a one-segment guide URL', () => {
+    expect(guideHref('finding-panoramas')).toBe('/guides?guide=finding-panoramas');
   });
 });

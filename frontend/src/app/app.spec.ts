@@ -54,7 +54,7 @@ describe('app routing', () => {
     http.expectOne('/api/session').flush({ open: false });
   });
 
-  it.each(['/guides/getting-started', '/guides'])("routes %s to the guides", async (url) => {
+  it.each(['/guides?guide=getting-started', '/guides'])("routes %s to the guides", async (url) => {
     const harness = await RouterTestingHarness.create(url);
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(GuidePage);
   });
@@ -66,7 +66,7 @@ describe('app routing', () => {
     afterEach(() => { delete document.documentElement.dataset['published']; });
 
     it('does not show the guides', async () => {
-      const harness = await RouterTestingHarness.create('/guides/getting-started');
+      const harness = await RouterTestingHarness.create('/guides?guide=getting-started');
       expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ViewerPage);
       http.expectOne('tour-data/config.json').error(new ProgressEvent('network'));
       http.expectOne('tour-data/tour.json').error(new ProgressEvent('network'));

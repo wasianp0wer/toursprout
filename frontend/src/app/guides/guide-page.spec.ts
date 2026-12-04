@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { GuidePage, renderGuide } from './guide-page';
-import { GUIDES } from './guides';
+import { GUIDES, guideHref } from './guides';
 
 describe('GuidePage', () => {
   let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
@@ -11,12 +11,12 @@ describe('GuidePage', () => {
   beforeEach(() => {
     params = new BehaviorSubject(convertToParamMap({}));
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { paramMap: params } }],
+      providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { queryParamMap: params } }],
     });
   });
 
   function open(slug?: string): HTMLElement {
-    params.next(convertToParamMap(slug === undefined ? {} : { slug }));
+    params.next(convertToParamMap(slug === undefined ? {} : { guide: slug }));
     const fixture = TestBed.createComponent(GuidePage);
     fixture.detectChanges();
     return fixture.nativeElement;
@@ -37,8 +37,8 @@ describe('GuidePage', () => {
 
   it('links to the previous and next guides', () => {
     const el = open('stops-and-narration');
-    expect(el.querySelector('[data-guide-prev]')?.getAttribute('href')).toBe('/guides/getting-started');
-    expect(el.querySelector('[data-guide-next]')?.getAttribute('href')).toBe('/guides/placing-a-photograph');
+    expect(el.querySelector('[data-guide-prev]')?.getAttribute('href')).toBe(guideHref('getting-started'));
+    expect(el.querySelector('[data-guide-next]')?.getAttribute('href')).toBe(guideHref('placing-a-photograph'));
   });
 
   it('has no previous link on the first guide and no next on the last', () => {
@@ -51,7 +51,7 @@ describe('GuidePage', () => {
     const el = open(slug);
     const links = Array.from(el.querySelectorAll('[data-guide-index] a'));
     expect(links.map((a) => a.textContent?.trim())).toEqual(GUIDES.map((g) => g.title));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(GUIDES.map((g) => `/guides/${g.slug}`));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(GUIDES.map((g) => guideHref(g.slug)));
     expect(el.querySelector('[data-guide-body]')).toBeNull();
   });
 

@@ -7,7 +7,7 @@
     <ul>
       @for (g of guides; track g.slug) {
         <li>
-          <a [routerLink]="['/guides', g.slug]" [attr.aria-current]="g === guide() ? 'page' : null">{{ g.title }}</a>
+          <a [href]="href(g.slug)" [attr.aria-current]="g === guide() ? 'page' : null">{{ g.title }}</a>
         </li>
       }
     </ul>
@@ -17,10 +17,10 @@
       <article class="guide-body" data-guide-body [innerHTML]="html()"></article>
       <div class="pager">
         @if (prev(); as p) {
-          <a class="prev" data-guide-prev [routerLink]="['/guides', p.slug]">&larr; {{ p.title }}</a>
+          <a class="prev" data-guide-prev [href]="href(p.slug)">&larr; {{ p.title }}</a>
         }
         @if (next(); as n) {
-          <a class="next" data-guide-next [routerLink]="['/guides', n.slug]">{{ n.title }} &rarr;</a>
+          <a class="next" data-guide-next [href]="href(n.slug)">{{ n.title }} &rarr;</a>
         }
       </div>
     } @else {
@@ -28,7 +28,7 @@
         <h1>Guides</h1>
         <ul>
           @for (g of guides; track g.slug) {
-            <li><a [routerLink]="['/guides', g.slug]">{{ g.title }}</a></li>
+            <li><a [href]="href(g.slug)">{{ g.title }}</a></li>
           }
         </ul>
       </section>

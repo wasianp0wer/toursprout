@@ -30,3 +30,11 @@ export const GUIDES: readonly Guide[] = [
 export function guideBySlug(slug: string | null | undefined): Guide | undefined {
   return slug ? GUIDES.find((g) => g.slug === slug) : undefined;
 }
+
+/** The URL of a guide. One path segment on purpose: `index.html` has
+ * `<base href="./">` for published sites, so a hard load of `/guides/<slug>`
+ * would fetch `main-*.js` from `/guides/` and get the SPA fallback page back.
+ * The guide is chosen by query parameter instead. */
+export function guideHref(slug: string): string {
+  return `/guides?guide=${slug}`;
+}
