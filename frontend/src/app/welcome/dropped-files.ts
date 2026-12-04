@@ -108,18 +108,22 @@ function belongsInATour(path: string): boolean {
 function problemWith(
   parts: LoosePart[], skipped: string[], duplicate: string | null,
 ): string | null {
-  // A `.zip` goes to the bundle route only when the drop is exactly one
-  // file, so two bundles — or a bundle with a `readme.txt` beside it — fall
-  // through to here, where a `.zip` is not droppable and so contributes
+  // A bundle (`.tsp`, or an older `.zip`) goes to the bundle route only when
+  // the drop is exactly one file, so two bundles — or a bundle with a
+  // `readme.txt` beside it — fall through to here, where a bundle is not
+  // droppable and so contributes
   // nothing but a line in `skipped`. The refusals below would then tell the
   // author that the single most supported way in is not part of a tour,
   // which is simply untrue, so name the rule they actually broke.
   //
   // It replaces a refusal rather than becoming one: keeping last week's
   // export beside the working folder is an ordinary thing to do, and that
-  // drop still imports with the `.zip` named in the skipped notice.
-  const bundle = skipped.some((rel) => extensionOf(rel) === '.zip')
-    ? 'A packaged bundle has to be dropped on its own. Drop just the .zip.'
+  // drop still imports with the bundle named in the skipped notice.
+  // The message names the extension actually dropped, so an author holding
+  // a `.tsp` is never told to drop a `.zip`.
+  const firstBundle = skipped.find(isBundleName);
+  const bundle = firstBundle
+    ? `A packaged bundle has to be dropped on its own. Drop just the ${extensionOf(firstBundle)}.`
     : null;
 
   if (parts.length === 0) {
@@ -168,6 +172,16 @@ function bundlePathFor(rel: string): string {
   if (segments[segments.length - 1] === 'tour.json') return 'tour.json';
   const media = segments.indexOf('media');
   return ['media', ...segments.slice(media + 1)].join('/');
+}
+
+/**
+ * Whether a name is a packaged tour bundle: `.tsp`, or the older `.zip` that
+ * earlier exports were given and that still imports. Case-insensitive, and
+ * judged by the final extension, so `x.tsp.json` is not one.
+ */
+export function isBundleName(rel: string): boolean {
+  const ext = extensionOf(rel);
+  return ext === '.tsp' || ext === '.zip';
 }
 
 function extensionOf(path: string): string {
