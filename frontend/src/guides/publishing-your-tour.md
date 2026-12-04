@@ -4,17 +4,17 @@ When your tour is ready, you can see it as a visitor will, keep a copy of it,
 and turn it into a website to put online. This guide also explains what
 closing a tour does, because closing deletes it.
 
-## Two different downloads
+## Publishing vs. Saving
 
 The top of the editor has two buttons that download a file. They are for
 different things:
 
-- **Export bundle** saves **the tour itself**, as a Toursprout file ending in
+- **Save file** saves **the tour itself**, as a Toursprout file ending in
   `.tsp`. It holds everything: stops, text, photographs and recordings. Keep
   it, send it to someone, or bring it back into Toursprout later by dragging
   it onto the welcome page. It is the only copy of your work outside the
   editor.
-- **Publish site** saves **a website**, as a `.zip` file. Unzip it and put the
+- **Publish site** saves **a compiled static website**, as a `.zip` file. Unzip it and put the
   folder on any web host, and visitors can take the tour. You cannot open it
   in Toursprout again to keep editing.
 
@@ -26,11 +26,11 @@ different things:
 3. Use your browser's back button to return to the editor.
 
 The preview shows what was last saved, so wait for **All changes saved** before
-you click it.
+you click it. The preview shows what your published tour will look like.
 
-## Keep a copy of your tour
+## Keeping a saved copy of your tour
 
-1. Click **Export bundle** at the top of the editor.
+1. Click **Save file** at the top of the editor.
 2. Your browser downloads a file named after your tour, ending in `.tsp`.
 
 Do this often, and always before you close a tour. A tour you have not touched
@@ -48,8 +48,8 @@ tour later, publish it again and upload the new copy in place of the old.
 
 ### Put the site online with cPanel
 
-Many hosts, such as Reclaim Hosting, give you a control panel called cPanel.
-These steps put your tour in its own folder on your website.
+Most hosts give you a control panel called cPanel. This can be used to host your
+Toursprout tour on your website. To do so:
 
 1. Log in to cPanel from your hosting provider's website.
 2. Under **Tools**, click **File Manager**.
