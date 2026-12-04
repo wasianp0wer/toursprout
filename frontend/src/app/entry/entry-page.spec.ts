@@ -130,6 +130,21 @@ describe('EntryPage', () => {
     return (fixture.nativeElement as HTMLElement).querySelector('[data-waiting]');
   }
 
+  it('shows the sprout while probing, outside the hidden viewer, and drops it on the decision', async () => {
+    const fixture = mount();
+    const host = fixture.nativeElement as HTMLElement;
+    const loader = host.querySelector('[data-loader="sprout"]');
+    expect(loader).toBeTruthy();
+    expect(viewerWrapper(fixture)?.contains(loader)).toBe(false);
+    // No visible label: the status text is hidden, not absent.
+    expect(loader?.querySelector('p[role=status]')?.textContent).toContain('Loading…');
+    expect(loader?.querySelector('p[role=status]')?.classList).toContain('visually-hidden');
+
+    http.expectOne('/api/session').error(new ProgressEvent('error'));
+    await settle(fixture);
+    expect(host.querySelector('[data-loader="sprout"]')).toBeNull();
+  });
+
   it('awaits a slow backend on the authoring host with no deadline', async () => {
     vi.useFakeTimers();
     const fixture = mount();
@@ -166,6 +181,7 @@ describe('EntryPage', () => {
     await vi.advanceTimersByTimeAsync(1);
     fixture.detectChanges();
     expect(waitingLine(fixture)?.textContent).toContain('Waiting for the tour service');
+    expect(waitingLine(fixture)?.querySelector('[data-loader="sprout"]')).toBeTruthy();
     // Information, not a decision.
     expect(decisionOf(fixture)).toBe('probing');
     expect(viewerWrapper(fixture)?.hidden).toBe(true);

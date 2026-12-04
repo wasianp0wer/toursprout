@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { SproutLoader } from '../core/sprout-loader';
 import { SessionApi, type SessionSummary } from '../core/session-api';
 import { ViewerPage } from '../viewer/viewer-page';
 import { WelcomePage } from '../welcome/welcome-page';
@@ -59,7 +60,7 @@ export function isPublishedPage(doc: Document): boolean {
   // is what lets the compiler turn this static import into a dynamic one
   // and give the welcome screen its own chunk. Using it anywhere outside
   // that block would silently pull it into the eager bundle.
-  imports: [ViewerPage, WelcomePage],
+  imports: [ViewerPage, WelcomePage, SproutLoader],
   templateUrl: './entry-page.html',
   styleUrl: './entry-page.css',
 })

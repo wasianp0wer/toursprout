@@ -1,5 +1,5 @@
 @if (loading()) {
-  <p class="loading">Loading the editor…</p>
+  <app-sprout-loader label="Opening the editor…" />
 } @else if (error()) {
   <p class="fatal" data-error>{{ error() }}</p>
 } @else if (open()) {

@@ -135,7 +135,8 @@ describe('EditorPage', () => {
 
   it('shows the loading state before the session responds', () => {
     create();
-    expect(el.textContent).toContain('Loading the editor');
+    expect(el.querySelector('[data-loader="sprout"]')).toBeTruthy();
+    expect(el.textContent).toContain('Opening the editor');
     http.expectOne('/api/session').flush({ open: false });
   });
 
