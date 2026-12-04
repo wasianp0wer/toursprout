@@ -60,6 +60,12 @@ describe('editor palette', () => {
     expect(rule).toContain('box-sizing: border-box');
   });
 
+  it('the selected edit marker is bark, apart from the green panorama dot', () => {
+    const rule = read('src/app/editor/edit-map-pane.css').split('\n').find((l) => l.includes('.edit-marker.selected span'));
+    expect(rule, 'no selected marker rule').toBeDefined();
+    expect(rule).toContain('var(--ed-bark)');
+  });
+
   it('defines the editor palette in styles.css', () => {
     const m = styles().match(/app-editor-page\s*\{([^}]*)\}/);
     expect(m, 'no app-editor-page rule').not.toBeNull();

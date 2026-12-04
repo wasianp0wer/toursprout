@@ -11,7 +11,7 @@
   display: block; width: 22px; height: 22px; box-sizing: border-box;
   border-radius: 50%; background: #2f7fd4; border: 2px solid #fff; cursor: grab;
 }
-:host ::ng-deep .edit-marker.selected span { background: var(--ed-leaf-text); }
+:host ::ng-deep .edit-marker.selected span { background: var(--ed-bark); }
 :host ::ng-deep .rotation-handle span {
   display: block; width: 18px; height: 18px; box-sizing: border-box;
   background: #fff; border: 3px solid var(--ed-error); border-radius: 3px; transform: rotate(45deg); cursor: grab;
