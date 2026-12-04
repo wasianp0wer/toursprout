@@ -13,6 +13,8 @@ const RESTYLED = [
   'src/app/editor/media-field.css',
   'src/app/editor/close-dialog.css',
   'src/app/editor/theme-dialog.css',
+  'src/app/editor/edit-map-pane.css',
+  'src/app/editor/edit-panorama-pane.css',
 ];
 
 /** The old dark palette, lowercase. The rgba prefixes catch near-blacks written as a colour function. */

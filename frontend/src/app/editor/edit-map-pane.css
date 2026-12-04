@@ -2,26 +2,26 @@
    those only order the map's own layers; otherwise they compete with the
    rest of the page and the map draws over the close dialog. */
 :host { display: block; height: 100%; isolation: isolate; }
-.edit-map { width: 100%; height: 100%; min-height: 12rem; background: #1b1e24; border-radius: 4px; }
-.empty, .handle-note { color: #9aa0ab; font-size: 0.8rem; margin: 0.5rem 0; }
+.edit-map { width: 100%; height: 100%; min-height: 12rem; background: var(--ed-raised); border: 1px solid var(--ed-line); border-radius: 4px; }
+.empty, .handle-note { color: var(--ed-muted); font-size: 0.8rem; margin: 0.5rem 0; }
 
 /* Layers are created by Leaflet outside Angular's template, so these must be global to the host. */
-:host ::ng-deep .leaflet-control-attribution { background: rgba(15, 17, 20, 0.75); color: #9aa0ab; font-size: 0.62rem; }
+:host ::ng-deep .leaflet-control-attribution { background: rgba(255, 255, 255, 0.8); color: var(--ed-muted); font-size: 0.62rem; }
 :host ::ng-deep .edit-marker span {
   display: block; width: 22px; height: 22px; box-sizing: border-box;
   border-radius: 50%; background: #2f7fd4; border: 2px solid #fff; cursor: grab;
 }
-:host ::ng-deep .edit-marker.selected span { background: #e8b04b; }
+:host ::ng-deep .edit-marker.selected span { background: var(--ed-leaf-text); }
 :host ::ng-deep .rotation-handle span {
   display: block; width: 18px; height: 18px; box-sizing: border-box;
-  background: #fff; border: 3px solid #e8825b; border-radius: 3px; transform: rotate(45deg); cursor: grab;
+  background: #fff; border: 3px solid var(--ed-error); border-radius: 3px; transform: rotate(45deg); cursor: grab;
 }
-/* Hollow and grey: it marks the building, so it must not read as an overlay,
+/* Hollow and ink-ringed: it marks the building, so it must not read as an overlay,
    but it is dragged to move the stop. */
 :host ::ng-deep .stop-location {
   box-sizing: border-box; border-radius: 50%; cursor: grab;
-  background: rgba(15, 17, 20, 0.35); border: 3px solid #c9ccd3; box-shadow: 0 0 0 1px #0f1114;
+  background: rgba(29, 29, 27, 0.15); border: 3px solid var(--ed-ink); box-shadow: 0 0 0 1px #fff;
 }
-:host ::ng-deep .pano-dot { width: 14px; height: 14px; border-radius: 50%; background: #5bc98a; border: 2px solid #0f1114; }
+:host ::ng-deep .pano-dot { width: 14px; height: 14px; border-radius: 50%; background: #5bc98a; border: 2px solid #fff; }
 :host ::ng-deep path.view-wedge { fill: #5bc98a; fill-opacity: 0.18; stroke: #5bc98a; stroke-width: 1; }
-:host ::ng-deep path.footprint { stroke: #e8b04b; stroke-width: 4; }
+:host ::ng-deep path.footprint { stroke: var(--ed-bark); stroke-width: 4; }
