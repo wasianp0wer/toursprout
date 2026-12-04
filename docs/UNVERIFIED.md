@@ -380,14 +380,14 @@ console was clean was not recorded.*
 stay listed until each has a result written against it.*
 
 - **Unproven:** that dragging a bundle onto the dashed area imports it. The
-  drop handler reads a single `.zip` straight out of `DataTransfer` and posts
+  drop handler reads a single `.tsp` (or older `.zip`) straight out of `DataTransfer` and posts
   it to `/api/session/import` — without `force`, deliberately, so a drop onto
   a stale welcome screen is refused rather than replacing another tab's tour.
 - **Why not here:** no browser, so no drag. jsdom specs build a `DataTransfer`
   by hand, which proves the sorting and the posting, not the gesture.
-- **Close it:** entries 11 and 12 together leave you with a `tour.zip` and
-  nothing open, which is exactly the state this needs. Drag that `tour.zip`
-  onto the drop zone. Pass: the dashed area highlights while the file is over
+- **Close it:** entries 11 and 12 together leave you with an exported `.tsp` and
+  nothing open, which is exactly the state this needs. Drag that `.tsp` (an
+  older `.zip` also works) onto the drop zone. Pass: the dashed area highlights while the file is over
   it, "Opening…" appears, and you land in the editor with the tour. Then close
   again and drag a `.zip` that is **not** a tour bundle: pass is the backend's
   own refusal shown on the welcome screen, with the screen still usable and
@@ -545,13 +545,13 @@ components at all.*
   `preventDefault`, deliberately: a near miss does nothing and the author
   tries again, rather than the whole page quietly becoming a drop target.
   Narrowed since: it skips a drag over an `input` or `textarea`, so text can
-  still be dropped into the *New empty tour* title box, and it answers
+  still be dropped into the *Start an empty tour* title box, and it answers
   `dragover` only for a drag carrying files, so a drag of selected text does
   not give the whole page a "you may drop here" cursor.
 - **Why not here:** jsdom has no default drop behaviour to prevent, so the
   spec can only assert that `preventDefault` was or was not called.
 - **Close it:** back to the welcome screen once more (entry 17's flat
-  selection will have opened a tour), then drop a `.zip` on the guides column,
+  selection will have opened a tour), then drop a `.tsp` on the green side panel,
   and again on the page margin. Pass: nothing happens and the welcome screen
   is still there. Fail: the browser navigates to the file. Then select some
   text on the page and drag it: the cursor must not say the margin accepts it,

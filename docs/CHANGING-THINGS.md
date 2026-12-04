@@ -646,6 +646,11 @@ The five in-app guides are Markdown files, read by the build and shown at
    this feature exists to avoid. Button labels go in **bold**, exactly as on
    screen.
 
+**Build config:** `frontend/angular.json`'s development configuration lists
+`"externalDependencies": ["node:fs","node:path"]` because the `.md` text
+loader stops the unit-test builder externalising node builtins; any spec that
+imports another `node:` builtin must be added there.
+
 **Fails if incomplete:** `frontend/src/app/guides/guides.spec.ts` (every
 listed guide begins with its exact `# Title`, and the order), and
 `welcome-page.spec.ts` (the landing page's five links, in order). **Nothing

@@ -54,6 +54,10 @@ what a reviewer sees.
       holding `tour.json` and `media/` onto the zone (UNVERIFIED entry 14).
       Locally only *choose a folder* was tried, through Playwright's file
       chooser.
+- [ ] **Two tabs.** Getting started ("Use one tab for your tour") and "Get
+      back to your tour with the key" say that with two tabs open on one
+      tour, whichever saves last wins. Not staged locally; open the same tour
+      in two tabs on production, edit in both, and check that it holds.
 - [ ] **Get back to your tour with the key**: on the host, in a second
       browser, recover with the key. Locally it was a second browser context.
 

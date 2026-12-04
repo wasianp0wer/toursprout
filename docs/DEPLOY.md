@@ -1063,8 +1063,8 @@ Once it has printed `shipped to`:
    (step 8, `UNVERIFIED.md` entry 34), so this is the first time that part of
    it is actually being tested.
 4. In a browser, sign in with the shared password and open `https://HOST/`. **You
-   should see** the welcome screen, with *Old Town Fairfax* under "Open an
-   example". Open it. You should land in the editor with six stops, and a
+   should see** the welcome screen, with *Old Town Fairfax* under "See a finished
+   tour". Open it. You should land in the editor with six stops, and a
    *Recovery key* with a *Copy* button in the top bar.
 5. In a second, different browser (or a private window), open the same URL. It
    must show the welcome screen, not the first browser's tour. That is the
