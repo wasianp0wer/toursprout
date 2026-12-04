@@ -1,5 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MapillaryViewer } from './mapillary-viewer';
+import { MapillaryViewer, viewerComponents } from './mapillary-viewer';
+
+describe('viewerComponents', () => {
+  it("is today's configuration when no options are given (the reader's)", () => {
+    expect(viewerComponents()).toEqual({ cover: false, marker: true, bearing: true, zoom: true, direction: true });
+    expect(viewerComponents({})).toEqual(viewerComponents());
+  });
+
+  it('turns mapillary-js keyboard navigation off when asked (the editor)', () => {
+    expect(viewerComponents({ keyboard: false })).toEqual({
+      cover: false, marker: true, bearing: true, zoom: true, direction: true, keyboard: false,
+    });
+  });
+});
 
 /**
  * The adapter's one non-obvious duty: mapillary-js draws on demand, so every

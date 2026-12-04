@@ -276,9 +276,14 @@ describe('EntryPage', () => {
     const fixture = mount();
     http.expectOne('/api/session').flush({ open: false });
     await settle(fixture);
-    // The deferred dependency is fetched, so it lands a tick later than
-    // the decision that asked for it.
-    await settle(fixture);
+    // The deferred dependency is fetched, so it lands later than the
+    // decision that asked for it — and how much later depends on how long
+    // the welcome chunk takes to load (it carries the trees and the guides'
+    // text), so wait for it within a bound rather than for a fixed tick.
+    const host = fixture.nativeElement as HTMLElement;
+    for (let i = 0; i < 50 && !host.querySelector('app-welcome-page'); i++) {
+      await settle(fixture);
+    }
 
     expect((fixture.nativeElement as HTMLElement).querySelector('app-welcome-page'))
       .toBeTruthy();

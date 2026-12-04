@@ -1,0 +1,61 @@
+/* White page, as on the landing page. Leaf #6cb04a and bark #8c5e4b are
+   decoration only (they miss 4.5:1 on white); anything read or clicked uses
+   the darker leaf. */
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #fff;
+  color: #222;
+  font-family: 'Libre Franklin', system-ui, sans-serif;
+  line-height: 1.6;
+  --leaf-text: #3f7a27;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 3px solid #6cb04a;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 1.4rem;
+}
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+main { flex: 1 1 auto; min-width: 0; max-width: 40rem; }
+
+.guide-nav { flex: 0 0 14rem; }
+.guide-nav ul, section ul { list-style: none; margin: 0; padding: 0; }
+.guide-nav li { margin: 0.25rem 0; }
+.guide-nav a[aria-current='page'] { color: #222; font-weight: 600; text-decoration: none; }
+
+/* The guide's text is Markdown set through [innerHTML], so its elements carry
+   no _ngcontent attribute and a plain `h1` or `a` here would never reach
+   them. `.guide-body ::ng-deep x` keeps each rule scoped to this component
+   while matching what the Markdown made. */
+a, .guide-body ::ng-deep a { color: var(--leaf-text); }
+a:focus-visible, .guide-body ::ng-deep a:focus-visible { outline: 2px solid var(--leaf-text); outline-offset: 2px; }
+
+h1, .guide-body ::ng-deep h1, .guide-body ::ng-deep h2, .guide-body ::ng-deep h3 {
+  font-family: 'EB Garamond', Georgia, serif; font-weight: 500; line-height: 1.2;
+}
+h1, .guide-body ::ng-deep h1 { font-size: 2.4rem; margin-top: 0; }
+.guide-body ::ng-deep h2 { font-size: 1.7rem; margin-top: 2.2rem; }
+.guide-body ::ng-deep code { background: #f1f1ec; padding: 0.1em 0.3em; border-radius: 3px; }
+.guide-body ::ng-deep img { max-width: 100%; }
+
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; }
+.next { margin-left: auto; }
+
+/* Below this the nav sits above the text instead of beside it. */
+@media (max-width: 52rem) {
+  .layout { flex-direction: column; gap: 1rem; }
+  .guide-nav { flex: none; width: 100%; }
+}

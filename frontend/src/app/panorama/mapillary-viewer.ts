@@ -7,7 +7,7 @@ import {
 } from 'mapillary-js';
 import { pickEdgeToward, type DirectionEdge } from './edge-picker';
 import { centerForBearing } from './view-turn';
-import type { ImageryReport, OverlayMarker, PanoramaViewer } from './panorama-viewer';
+import type { AttachOptions, ImageryReport, OverlayMarker, PanoramaViewer } from './panorama-viewer';
 import type { InWorldPlacement } from './in-world-placement';
 import { diagnosticsEnabled } from './diagnostics';
 import { InWorldRenderer } from './in-world-renderer';
@@ -22,6 +22,16 @@ const DEFAULT_MARKER_COLOURS: MarkerColours = {
   wayfinding: '#2f7fd4',
   destination: '#5fd08a',
 };
+
+/**
+ * The mapillary-js components a viewer is built with. With no options this is
+ * exactly the reader's configuration (keyboard left to mapillary-js, which
+ * defaults it on); `keyboard: false` is the editor's.
+ */
+export function viewerComponents(options: AttachOptions = {}): Record<string, boolean> {
+  const base = { cover: false, marker: true, bearing: true, zoom: true, direction: true };
+  return options.keyboard === false ? { ...base, keyboard: false } : base;
+}
 
 /** The edge kinds mapillary-js draws as arrows on the ground. */
 const GROUND_ARROW_DIRECTIONS = new Set<NavigationDirection>([
@@ -54,11 +64,11 @@ export class MapillaryViewer implements PanoramaViewer {
     | null = null;
   private reportHandler: ((report: ImageryReport) => void) | null = null;
 
-  attach(container: HTMLElement, accessToken: string): void {
+  attach(container: HTMLElement, accessToken: string, options?: AttachOptions): void {
     this.viewer = new Viewer({
       accessToken,
       container,
-      component: { cover: false, marker: true, bearing: true, zoom: true, direction: true },
+      component: viewerComponents(options),
     });
     this.markerComponent = this.viewer.getComponent('marker') as MarkerComponent;
     this.directionComponent = this.viewer.getComponent('direction') as DirectionComponent;

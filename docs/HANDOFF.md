@@ -243,12 +243,15 @@ The checklist for the first browser session, in the order to do it, is
   when the answer is "no backend". See `ARCHITECTURE.md`, "Routing: who is
   asking".
 - **Welcome screen** (the `{open: false}` branch of `/`). The only screen that
-  can get a tour into the session, and there are four ways: drop or browse to
-  a `.zip` bundle; drop or browse to a loose `tour.json` with its `media`
-  folder (the document must be named exactly `tour.json`); start an empty
-  tour from a title; or open an example in one click. Guide links are present
-  and inert by the author's decision. With no examples configured the example
-  block is absent, which is the state every author but this one is in.
+  can get a tour into the session, and there are five ways: drop or browse to
+  a `.tsp` bundle (an older `.zip` export is still accepted, never
+  advertised); drop or browse to a loose `tour.json` with its `media` folder
+  (the document must be named exactly `tour.json`); start an empty tour from a
+  title; recover a tour with its key; or open an example in one click. The
+  Guides line links the five in-app guides (`/guides?guide=<slug>`, new tab;
+  the Markdown lives in `frontend/src/guides/`). With no examples configured
+  the example block is absent, which is the state every author but this one is
+  in.
 - **Viewer** (`/view`, and `/` on a published site). Six stops, all working:
   Historic Courthouse, Marr Monument,
   Old Town Hall, Ratcliffe-Allison-Pozer House, Fairfax Museum, City Hall.
@@ -278,7 +281,7 @@ The checklist for the first browser session, in the order to do it, is
   and it is guarded, because the working directory is the only copy that
   exists: the dialog names the tour, its stop count and its media count, says
   closing deletes the working copy, and will not arm *Close and delete* until
-  the author has either downloaded `tour.zip` or ticked the acknowledgement.
+  the author has either downloaded `tour.tsp` or ticked the acknowledgement.
   The download is a `fetch` of `GET /api/session/export` as a blob, so the
   transfer resolving is the proof that releases the gate and `blob.size` is
   the size shown. An export that 409s (the document references media the
@@ -292,8 +295,8 @@ The checklist for the first browser session, in the order to do it, is
 - **Session API.** The open tour is an unpacked working directory, one per
   browser (`<sessions_dir>/<sid>/`, where the sid is in the `tour_sid` cookie;
   see ADR 0006) that every edit writes through to; there is no
-  explicit save. A session API opens, edits, closes, exports and publishes it
-  as a `.zip`. The whole surface:
+  explicit save. A session API opens, edits, closes, exports it (a `.tsp`,
+  which is a zip inside) and publishes it (a `-site.zip`). The whole surface:
 
   ```
   GET    /api/session                      {"open": false} or a summary
@@ -302,14 +305,16 @@ The checklist for the first browser session, in the order to do it, is
                                            open, unless {"force": true}
   GET    /api/session/examples             {"examples": [{id, title, description}]}
   POST   /api/session/examples/{id}        409 if open, 404 unknown, 400 malformed
-  POST   /api/session/import               form field `file`, one .zip; 409 if a tour
+  POST   /api/session/import               form field `file`, one bundle (.tsp, or an
+                                           older .zip; read as a zip either way); 409 if a tour
                                            is already open, unless -F force=true
   POST   /api/session/import-files         form field `files`; each part's FILENAME is
                                            its bundle-relative path (media/pano/x.jpg);
                                            409 if a tour is already open
   PUT    /api/session/tour                 the whole document; 409 if nothing is open
   POST   /api/session/media                one upload, through store_media
-  GET    /api/session/export               the .zip; 409 on missing media
+  GET    /api/session/export               <tour id>.tsp, sent as application/octet-stream;
+                                           409 on missing media
   GET    /api/session/publish              a backend-free static site
   ```
 - **Shipped examples.** `content/examples/<id>/` holds `example.json` (title,
@@ -364,13 +369,13 @@ bytes and pydantic refuses with a 422 (`{"type":"dict_type",...}`):
 curl -c jar.txt -b jar.txt -X POST localhost:8000/api/session/new \
   -H 'Content-Type: application/json' -d '{"title": "A tour"}'      # start empty
 curl -c jar.txt -b jar.txt -X POST localhost:8000/api/session/import \
-  -F file=@tour.zip -F force=true                                   # open a bundle
+  -F file=@tour.tsp -F force=true                                   # open a bundle
 curl -c jar.txt -b jar.txt localhost:8000/api/session/examples      # what examples exist
 curl -c jar.txt -b jar.txt -X POST \
   localhost:8000/api/session/examples/fairfax-old-town              # open one, media and all
 curl -c jar.txt -b jar.txt -X PUT localhost:8000/api/session/tour \
   -H 'Content-Type: application/json' -d @tour.json                 # write the document
-curl -c jar.txt -b jar.txt localhost:8000/api/session/export -o tour.zip  # save it out as a zip
+curl -c jar.txt -b jar.txt localhost:8000/api/session/export -o tour.tsp  # save it out (a zip inside)
 curl -c jar.txt -b jar.txt localhost:8000/api/session/publish -o site.zip # a backend-free static site
 curl -c jar.txt -b jar.txt -X DELETE localhost:8000/api/session     # discard the working copy
 ```

@@ -1,14 +1,29 @@
+<!-- Three columns, by the author's choice of mockup: a pale green panel either
+     side with a tree growing out of its outer corner, and the controls in the
+     middle. The panels are pure decoration and disappear on narrow windows. -->
 <main class="welcome">
-  <section class="start">
-    <!-- Named for what the screen is for, not for the application: the
-         published site's title belongs to the tour, not to the workbench. -->
-    <h1>Open a walking tour</h1>
-    <p class="lead">Bring in a tour you already have, start an empty one, or open an example.</p>
+  <div class="panel" aria-hidden="true">
+    <app-sprout-tree side="left" [marks]="leftMarks" />
+  </div>
 
-    <!-- The largest element on the screen, by the author's choice of mockup:
+  <section class="start">
+    <!-- Each block fades up in turn on load. Opacity and transform only:
+         nothing here waits for the fade, so a drop or a click at t=0 works. -->
+    <img class="logo fade" style="--d: 0.1s" src="favicon.png" width="64" height="64" alt="" data-logo />
+
+    <div class="fade" style="--d: 0.25s">
+      <!-- Named for the application, by the author's decision: this is the
+           front door and the first thing a reviewer sees. The published
+           site never shows this screen, so its title stays the tour's. -->
+      <h1>Toursprout</h1>
+      <p class="lead">Build a walking tour: stops on a map, with street views, old photographs and narration.</p>
+    </div>
+
+    <!-- The largest control on the screen, by the author's choice of mockup:
          the way in that needs no instructions. -->
     <div
-      class="drop"
+      class="drop fade"
+      style="--d: 0.4s"
       data-drop-zone
       [class.over]="over()"
       (dragover)="onDragOver($event)"
@@ -16,14 +31,17 @@
       (drop)="onDrop($event)"
     >
       <p class="drop-headline">Drag a tour here</p>
+      <!-- Offers the `.tsp` only. An older `.zip` export is still accepted
+           (`isBundleName`), but never advertised: two kinds of tour file on
+           this screen is the confusion the new extension exists to end. -->
       <p class="drop-detail">
-        A packaged bundle (<code>.zip</code>), or a <code>tour.json</code>
-        together with its <code>media</code> folder.
+        A Toursprout file (<code>.tsp</code>), or a <code>tour.json</code>
+        with its <code>media</code> folder
       </p>
       <!-- For anyone who would rather pick than drag. Two inputs, because
            one cannot offer both: a plain file input cannot preserve the
            directories under `media/`, and `webkitdirectory` cannot be
-           pointed at a `.zip`. Both are needed — the repository's own tour
+           pointed at a `.tsp`. Both are needed — the repository's own tour
            has a `media/pano/` holding six panoramas, so a browse path that
            flattened it would lose them and the import would then refuse the
            drop for media the author believed they had supplied. -->
@@ -51,98 +69,111 @@
       />
     </div>
 
-    <div class="choices">
-      <form class="choice" (submit)="$event.preventDefault(); newTour()">
-        <h2>New empty tour</h2>
-        <label>
-          Title
+    <!-- The other ways in, one compact row each: what it is on the left, its
+         control on the right. The inputs carry their own accessible names,
+         since the row label says what the row does, not what the box holds. -->
+    <div class="rows fade" style="--d: 0.55s">
+      <form class="row" (submit)="$event.preventDefault(); newTour()">
+        <span class="row-label" data-row-label>Start an empty tour</span>
+        <span class="row-control">
           <input
             type="text"
             data-new-title
+            aria-label="Title of the new tour"
             placeholder="Untitled tour"
             [value]="newTitle()"
             (input)="newTitle.set($any($event.target).value)"
           />
-        </label>
-        <button type="submit" data-new-tour [disabled]="busy()">Start it</button>
+          <button type="submit" class="button" data-new-tour [disabled]="busy()">Start</button>
+        </span>
       </form>
 
       <!-- Where a historian whose browser forgot them comes back in. It lives
            on this screen, not the editor, because the editor is only reached
            with a tour open and this is the only screen reached with none:
            exactly the state a lost cookie leaves behind. -->
-      <form class="choice" (submit)="$event.preventDefault(); reattach()">
-        <h2>Recover a tour</h2>
-        <label>
-          Recovery key
+      <form class="row" (submit)="$event.preventDefault(); reattach()">
+        <span class="row-label" data-row-label>Recover a tour</span>
+        <span class="row-control">
           <input
             type="text"
             data-recovery-key-input
+            aria-label="Recovery key"
             placeholder="16 characters"
             autocomplete="off"
             spellcheck="false"
             [value]="recoveryKey()"
             (input)="recoveryKey.set($any($event.target).value)"
           />
-        </label>
-        <button type="submit" data-reattach [disabled]="busy()">Open it</button>
+          <button type="submit" class="button ghost" data-reattach [disabled]="busy()">Open</button>
+        </span>
       </form>
 
       <!-- No examples configured is the normal state, and the screen reads
-           correctly without this block: the drop zone and the new tour are
+           correctly without this row: the drop zone and the new tour are
            both still here. -->
       @if (examples().length) {
-        <div class="choice">
-          <h2>Open an example</h2>
-          @for (example of examples(); track example.id) {
-            <button
-              type="button"
-              class="example"
-              [attr.data-example]="example.id"
-              [disabled]="busy()"
-              (click)="openExample(example.id)"
-            >
-              <span class="example-title">{{ example.title }}</span>
-              @if (example.description) {
-                <span class="example-detail">{{ example.description }}</span>
-              }
-            </button>
-          }
+        <div class="row">
+          <span class="row-label" data-row-label>See a finished tour</span>
+          <span class="row-control examples">
+            @for (example of examples(); track example.id) {
+              <button
+                type="button"
+                class="example"
+                [attr.data-example]="example.id"
+                [attr.title]="example.description || null"
+                [disabled]="busy()"
+                (click)="openExample(example.id)"
+              >
+                <span class="example-title">{{ example.title }}</span>
+                <span class="example-open">open →</span>
+              </button>
+            }
+          </span>
         </div>
       }
     </div>
 
-    <!-- Not while there is a message: a failed hop to the editor leaves
-         `busy` set on purpose, so that it keeps every control here inert,
-         and "Opening…" under the explanation would contradict it. -->
-    @if (busy() && !error()) {
-      <p class="note" data-working role="status">Opening…</p>
-    }
-    <!-- Worded generally on purpose. `belongsInATour` enforces two rules —
-         no dot-prefixed path component, and the media allow-list — and the
-         motivating case for the first is a macOS AppleDouble sidecar, whose
-         name ends `.jpg`. Giving the allow-list as the reason told an author
-         reading it about `media/._court-1863.jpg` something untrue about
-         their own file. An unaccompanied `.zip` lands here too, and fits
-         neither rule's wording. -->
-    @if (skipped().length) {
-      <p class="note" data-skipped role="status">
-        Left out, because these cannot be part of a tour:
-        {{ skipped().join(', ') }}
+    <div class="foot fade" style="--d: 0.7s">
+      <!-- Not while there is a message: a failed hop to the editor leaves
+           `busy` set on purpose, so that it keeps every control here inert,
+           and "Opening…" under the explanation would contradict it. -->
+      @if (busy() && !error()) {
+        <p class="note" data-working role="status">Opening…</p>
+      }
+      <!-- Worded generally on purpose. `belongsInATour` enforces two rules —
+           no dot-prefixed path component, and the media allow-list — and the
+           motivating case for the first is a macOS AppleDouble sidecar, whose
+           name ends `.jpg`. Giving the allow-list as the reason told an author
+           reading it about `media/._court-1863.jpg` something untrue about
+           their own file. An unaccompanied bundle lands here too, and fits
+           neither rule's wording. -->
+      @if (skipped().length) {
+        <p class="note" data-skipped role="status">
+          Left out, because these cannot be part of a tour:
+          {{ skipped().join(', ') }}
+        </p>
+      }
+      @if (error(); as message) {
+        <p class="error" data-error role="alert">{{ message }}</p>
+      }
+
+      <!-- One line that wraps between links, not inside one. A new tab each,
+           so that reading a guide never costs the author this screen (see the
+           class comment). -->
+      <p class="guides" data-guides>
+        Guides:
+        @for (guide of guides; track guide.slug) {
+          <!-- The space is the line's break opportunity: Angular drops the
+               template's own whitespace between elements, and each link is
+               `nowrap`. -->
+          <a [href]="guideHref(guide.slug)" target="_blank" rel="noopener">{{ guide.title }}</a>{{ $last ? '' : ' ' }}
+        }
       </p>
-    }
-    @if (error(); as message) {
-      <p class="error" data-error role="alert">{{ message }}</p>
-    }
+    </div>
   </section>
 
-  <aside class="guides" data-guides>
-    <h2>Guides</h2>
-    <p class="note">These are not written yet.</p>
-    <ul>
-      @for (guide of guides; track guide) {
-        <li>{{ guide }}</li>
-      }
-    </ul>
-  </aside>
+  <div class="panel right" aria-hidden="true">
+    <app-sprout-tree side="right" [marks]="rightMarks" />
+  </div>
 </main>

@@ -21,6 +21,7 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "loader": { ".md": "text" },
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -54,6 +55,7 @@
               "outputHashing": "all"
             },
             "development": {
+              "externalDependencies": ["node:fs", "node:path"],
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true

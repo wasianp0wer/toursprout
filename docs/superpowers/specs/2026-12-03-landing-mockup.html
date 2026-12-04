@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landing: B + C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --leaf: #6cb04a; --leaf-dark: #4f8f33; --leaf-pale: #eef5e8;
+    --bark: #8c5e4b; --ink: #1d1d1b; --muted: #6b6a66; --line: #dedbd2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 32px 60px; background: #f1f0ec; color: var(--ink);
+         font-family: 'Libre Franklin', system-ui, sans-serif; }
+  .intro h1 { font-family: 'EB Garamond', serif; font-weight: 600; font-size: 1.7rem; margin: 0 0 4px; }
+  .intro p { margin: 0 0 22px; color: var(--muted); max-width: 52rem; line-height: 1.45; }
+  .dir { margin-bottom: 40px; }
+  .dir-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .dir-head h2 { margin: 0; font-size: 1.05rem; }
+  .dir-head p { margin: 0; color: var(--muted); font-size: 0.88rem; flex: 1 1 24rem; }
+  .dir-head button { font: inherit; font-size: 0.82rem; border: 1px solid var(--line); background: #fff;
+         border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .dir-head .pick.selected { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+
+  .frame { position: relative; height: 580px; border-radius: 10px; overflow: hidden; background: #fff;
+           display: grid; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 8px 28px rgba(0,0,0,.08); }
+  .panel { position: relative; background: var(--leaf-pale); overflow: hidden; }
+  .art { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+  .col { max-width: 520px; width: 100%; margin: 0 auto; padding: 34px 28px; display: flex; flex-direction: column;
+         gap: 14px; text-align: center; }
+  .col > img { width: 64px; height: 64px; margin: 0 auto; }
+  .title { font-family: 'EB Garamond', serif; font-weight: 600; font-size: 2rem; margin: 0; }
+  .lead { color: var(--muted); margin: 2px 0 0; }
+  .drop { border: 2px dashed #b9d7a6; border-radius: 12px; background: #fff; min-height: 118px;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .drop b { font-weight: 600; }
+  .drop small { color: var(--muted); }
+  a { color: var(--leaf-dark); }
+  .list { text-align: left; border-top: 1px solid var(--line); }
+  .list > div { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  .list > div > span:first-child { flex: 1; }
+  .field { flex: 1.3; display: flex; gap: 6px; }
+  .field i { flex: 1; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-style: normal; color: #aaa; font-size: .82rem; }
+  .btn { background: var(--leaf); color: #fff; border-radius: 6px; padding: 6px 12px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+  .btn.ghost { background: #fff; color: var(--leaf-dark); border: 1px solid #b9d7a6; }
+  .example { flex: 1.3; font-family: 'EB Garamond', serif; font-size: 1.05rem; }
+  .example a { font-family: 'Libre Franklin', sans-serif; font-size: .8rem; margin-left: 6px; }
+  .guidesline { font-size: .84rem; color: var(--muted); margin: 0; line-height: 1.9; }
+  .guidesline a { margin: 0 6px; white-space: nowrap; }
+  .guides { text-align: left; }
+  .guides h3 { margin: 0 0 6px; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .guides ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 24px; }
+  .guides li { padding: 5px 0; font-size: .88rem; display: flex; gap: 8px; align-items: center; break-inside: avoid; }
+  .guides li::before { content: ''; width: 9px; height: 9px; background: var(--leaf); border-radius: 0 60% 0 60%; transform: rotate(-10deg); flex: none; }
+
+  /* growth */
+  .br { fill: none; stroke: var(--bark); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+        animation: draw var(--t, 1.1s) cubic-bezier(.45,.05,.3,1) var(--d, 0s) forwards; }
+  .lf { transform-box: view-box; transform-origin: 0 0; transform: scale(0);
+        animation: pop .55s cubic-bezier(.3,1.6,.5,1) var(--d, 0s) forwards; }
+  .lf use { fill: var(--leaf); }
+  .glyph, .lf .glyph use { fill: #fff; }
+  .fade { opacity: 0; animation: fadeup .6s ease-out var(--d, .2s) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop  { to { transform: scale(1); } }
+  @keyframes fadeup { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .br { animation: none; stroke-dashoffset: 0; } .lf { animation: none; transform: none; } .fade { animation: none; opacity: 1; }
+  }
+
+  #d1 .frame { grid-template-columns: 36% 1fr; }
+  #d2 .frame { grid-template-columns: 24% 1fr; }
+  #d2 .col { max-width: 600px; }
+
+  .mirror { transform: scaleX(-1); }
+  .mirror .glyph { transform-box: view-box; transform-origin: 0 0; transform: scaleX(-1); }
+  .mirror .br, .mirror .lf { animation-delay: calc(var(--d, 0s) + .3s); }
+  .plain .glyph { display: none; }
+  #e1 .frame { grid-template-columns: 27% 1fr 27%; }
+  #e2 .frame { grid-template-columns: 17% 1fr 17%; }
+  #e2 .col { max-width: 600px; }
+  #f .frame { display: block; }
+  #f .art { width: 330px; }
+  #f2 .frame { display: block; }
+  #f2 .art { width: 330px; }
+  #f2 .art.mirror { left: auto; right: 0; }
+  #f2 .col { position: relative; max-width: 540px; }
+  #f .col { position: relative; max-width: 540px; }
+
+  [id^="g"] .frame { grid-template-columns: 27% 1fr 27%; }
+  #g1 .panel { background: linear-gradient(to right, #e6f1dc 0%, #eef5e8 45%, #fff 100%); }
+  #g1 .panel:last-child { background: linear-gradient(to left, #e6f1dc 0%, #eef5e8 45%, #fff 100%); }
+  #g2 .panel, #g3 .panel { background: none; overflow: visible; }
+  #g2 .panel::before { content: ''; position: absolute; top: -25%; bottom: -25%; left: -75%; right: 0;
+                       border-radius: 50%; background: var(--leaf-pale); }
+  #g2 .panel:last-child::before { left: 0; right: -75%; }
+  #g3 .panel::before { content: ''; position: absolute; bottom: -38%; height: 78%; left: -55%; right: -10%;
+                       border-radius: 50%; background: var(--leaf-pale); }
+  #g3 .panel:last-child::before { left: -10%; right: -55%; }
+  #g4 .frame { background: #f7faf3; }
+  #g4 .panel { background: #e8f1df; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <g id="m-text"><path d="M-9 -8 H9 V-4 H2 V9 H-2 V-4 H-9Z"/></g>
+  <g id="m-image"><rect x="-10" y="-9" width="20" height="18" rx="2"/><path d="M-7 6 L-2 0 L1 3 L4 -1 L8 6Z" fill="#6cb04a"/></g>
+  <g id="m-sound"><path d="M-10 -4 H-5 L2 -10 V10 L-5 4 H-10Z"/><path d="M5 -6 Q11 0 5 6" stroke="#fff" stroke-width="2.4" fill="none"/></g>
+  <g id="m-pin"><path d="M0 11 C -5 4, -8 0, -8 -3 A8 8 0 1 1 8 -3 C 8 0, 5 4, 0 11Z"/><circle cx="0" cy="-3" r="3" fill="#6cb04a"/></g>
+  <path id="leaf" d="M0 0 C 6 -22, 40 -34, 70 -20 C 58 6, 26 18, 0 0 Z"/>
+</defs></svg>
+<div class="intro">
+  <h1>E1 with the curved edge, and every leaf marked</h1>
+  <p>Left tree: text, picture, sound, location. Right tree: the same four marks in a different order. The marks are flipped back the right way round on the mirrored tree, so the speaker and the pin still read correctly.</p>
+</div>
+<template id="tree">
+  <svg class="art" viewBox="0 120 410 460" preserveAspectRatio="xMinYMax meet">
+    <path class="br" pathLength="1" style="--d:.1s;--t:1.3s" stroke-width="26" d="M -30 620 C 60 580, 120 520, 150 440 C 175 370, 170 320, 200 270"/>
+    <path class="br" pathLength="1" style="--d:.75s;--t:.7s" stroke-width="13" d="M 160 412 C 210 400, 260 390, 300 350"/>
+    <path class="br" pathLength="1" style="--d:.9s;--t:.7s" stroke-width="12" d="M 166 340 C 120 320, 90 310, 70 280"/>
+    <path class="br" pathLength="1" style="--d:1.05s;--t:.6s" stroke-width="10" d="M 196 282 C 220 260, 250 250, 280 234"/>
+    <g transform="translate(300 350) rotate(-20) scale(1.5)"><g class="lf" style="--d:1.3s"><use href="#leaf"/></g></g>
+    <g transform="translate(70 280) rotate(-130) scale(1.5)"><g class="lf" style="--d:1.5s"><use href="#leaf"/></g></g>
+    <g transform="translate(280 234) rotate(-35) scale(1.4)"><g class="lf" style="--d:1.65s"><use href="#leaf"/></g></g>
+    <g transform="translate(200 270) rotate(-80) scale(1.6)"><g class="lf" style="--d:1.8s"><use href="#leaf"/></g></g>
+  
+    <g transform="translate(343 318)"><g class="lf" style="--d:2.05s"><g class="glyph"><use data-slot="a"/></g></g></g>
+    <g transform="translate(25 250)"><g class="lf" style="--d:2.15s"><g class="glyph"><use data-slot="b"/></g></g></g>
+    <g transform="translate(194 212)"><g class="lf" style="--d:2.25s"><g class="glyph"><use data-slot="c"/></g></g></g>
+    <g transform="translate(312 194)"><g class="lf" style="--d:2.35s"><g class="glyph"><use data-slot="d"/></g></g></g>
+  </svg>
+</template>
+<template id="top">
+  <img class="fade" style="--d:.1s" src="/files/logo.png" alt="">
+  <div class="fade" style="--d:.25s">
+    <h1 class="title">Toursprout</h1>
+    <p class="lead">Build a walking tour: stops on a map, with street views, old photographs and narration.</p>
+  </div>
+  <div class="drop fade" style="--d:.4s">
+    <b>Drag a tour here</b>
+    <small>A <code>.zip</code>, or a <code>tour.json</code> with its <code>media</code> folder · <a href="#">choose files</a> · <a href="#">choose a folder</a></small>
+  </div>
+  <div class="list fade" style="--d:.55s">
+    <div><span>Start an empty tour</span><div class="field"><i>Untitled tour</i><span class="btn">Start</span></div></div>
+    <div><span>Recover a tour</span><div class="field"><i>16 characters</i><span class="btn ghost">Open</span></div></div>
+    <div><span>See a finished tour</span><span class="example">Old Town Fairfax<a href="#">open →</a></span></div>
+  </div>
+</template>
+
+
+<section class="dir" id="g2">
+  <div class="dir-head">
+    <h2>Curved edge, every leaf marked</h2>
+    <p>Each tree has four leaves, each carrying one of four marks: picture, sound, text, and a new map pin for location. No mark repeats within a tree, and the two trees put them in a different order, so the same mark never sits in the matching spot on both sides.</p>
+    <button onclick="replay('g2')">Replay</button>
+    <button class="pick" data-choice="g2" onclick="pick(this)">This one</button>
+  </div>
+  <div class="frame">
+    <div class="panel" data-tree></div>
+    <div class="col" data-top><p class="guidesline fade" style="--d:.7s">Guides: <a href="#">Getting started</a> <a href="#">Stops &amp; narration</a> <a href="#">Placing a photograph</a> <a href="#">Finding panoramas</a> <a href="#">Publishing</a></p></div>
+    <div class="panel" data-tree="right"></div>
+  </div>
+</section>
+
+<script>
+  function fill(root) {
+    root.querySelectorAll('[data-tree]').forEach(p => {
+      const t = document.getElementById('tree').content.cloneNode(true);
+      const right = p.dataset.tree === 'right';
+      if (right) t.querySelector('svg').classList.add('mirror');
+      const marks = right ? {a:'sound', b:'pin', c:'text', d:'image'} : {a:'text', b:'image', c:'sound', d:'pin'};
+      t.querySelectorAll('use[data-slot]').forEach(u => u.setAttribute('href', '#m-' + marks[u.dataset.slot]));
+      p.prepend(t);
+    });
+    root.querySelectorAll('[data-top]').forEach(c => c.prepend(document.getElementById('top').content.cloneNode(true)));
+  }
+  fill(document);
+  function replay(id) {
+    const frame = document.querySelector('#' + id + ' .frame');
+    frame.replaceWith(frame.cloneNode(true));
+  }
+  function pick(el) {
+    document.querySelectorAll('.pick').forEach(b => b.classList.remove('selected'));
+    if (window.toggleSelect) window.toggleSelect(el);
+    el.classList.add('selected');
+  }
+</script>
+</body>
+</html>

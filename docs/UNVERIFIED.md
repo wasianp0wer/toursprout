@@ -89,8 +89,8 @@ and what was entry 9 (a published site) is now entry 19.
 
 ## 1. The front door, and the example that opens in one click
 
-*Partly seen: the author has viewed the welcome screen (2026-11-06). Whether
-the example's button lands in the editor with six stops was not recorded.*
+*Closed locally, 2026-12-03 (below). The host's front door is still the
+author's to see: `docs/superpowers/reviews/2026-12-03-production-checklist.md`.*
 
 - **Unproven:** that `/` shows the welcome screen when nothing is open, that
   the shelf lists *Old Town Fairfax*, and that clicking it lands in the editor
@@ -107,9 +107,11 @@ the example's button lands in the editor with six stops was not recorded.*
   screen.
 - **Close it:** with nothing open — if a tour is open, close it first (entry
   11) or `curl -c jar.txt -b jar.txt -X DELETE localhost:8000/api/session` — open
-  <http://localhost:8000/>. Pass: a drop zone, a *New empty tour* box, *Old
-  Town Fairfax* under "Open an example", and the five guide titles down the
-  right, which do nothing by design. Click the example. Pass: you arrive at
+  <http://localhost:8000/>. Pass: the Toursprout logo and name, a drop zone
+  ("Drag a tour here"), a *Start an empty tour* row (**Start**), a *Recover a
+  tour* row (**Open**), *Old Town Fairfax* under "See a finished tour", and a
+  Guides line whose five links each open a guide in a new tab. Click the
+  example. Pass: you arrive at
   `/edit` with six stops in the outline, and the close dialog (entry 11)
   reports 6 stops and 15 media files. Fail: if `/` shows the viewer's *"No
   tour is open. Go to the start screen at / to create one, import a bundle, or
@@ -118,6 +120,14 @@ the example's button lands in the editor with six stops was not recorded.*
   while you are there: that message sends you to `/`, which is where you
   already are. In that state the real fault is `/api/session` not answering,
   which the viewer has no way to know.
+- **Closed locally, 2026-12-03.** Chromium (Playwright's build 153, headless)
+  against `make serve` with nothing open: `/` showed the welcome screen as
+  described, the five guide links opened `/guides?guide=<slug>` in a new tab,
+  and clicking *Old Town Fairfax* landed on `/edit` with six stops; the close
+  dialog then said "6 stops and 15 media files". Scripts and output are in
+  `.superpowers/sdd/2026-12-03-landing-and-guides/browser-check/`. Not proven:
+  the same on the host (sign-in, the slower first probe, and whether the
+  example is offered there), which is on the production checklist.
 
 ## 2. The editor loads at all
 
@@ -260,6 +270,14 @@ console was clean was not recorded.*
 - **Close it:** record in Chromium; if the clip's extension is `.m4a`, look at
   bytes 4-12 of the stored file. `ftypisom`, `ftypiso5`, `ftypmp42` or
   `ftypM4A ` pass.
+- **Closed for Chromium 153, 2026-12-03.** Playwright's Chromium (153.0.8010.12)
+  reports `isTypeSupported('audio/mp4')` true, recorded from its fake
+  microphone (`--use-fake-device-for-media-stream`) through the editor's
+  *Record audio*, and the upload was accepted. The stored `.m4a` begins
+  `00000024 66747970 69736f6d`: brand `ftypisom`, which passes. The brand is
+  the muxer's, not the microphone's, so the fake device does not weaken this.
+  Entry 8 still stands for Safari and Firefox, and for a real microphone's
+  permission prompt (entry 7).
 
 ## 10. *Preview* reaches the viewer as a full page load
 
@@ -272,6 +290,11 @@ console was clean was not recorded.*
   root (which `make serve` is), and autosave is debounced 500 ms, so a preview
   opened in the same instant as a keystroke can legitimately show the document
   as of the previous save.
+- **Closed locally, 2026-12-03.** In Chromium, *Preview* from the Fairfax
+  example loaded `/view` at "1 OF 6" with the tour; *Next*, *Previous* and the
+  map's numbered pins moved between stops; the browser's Back button returned
+  to `/edit` with the six stops. An image added in the editor appeared in the
+  preview's list.
 - **Why not here:** no browser, and jsdom does not navigate. The spec can only
   assert the element's `href`.
 - **Close it:** from the editor, click *Preview*. Pass: the viewer at `/view`,
@@ -303,6 +326,14 @@ console was clean was not recorded.*
   pressing it lands you on the welcome screen, no "Save failed" appears a
   second later, and the session directory (`$SESSIONS_DIR/<sid>/`) is gone. Tick the acknowledgement instead
   of downloading, on a tour you do not mind losing, to check that half too.
+- **Closed locally, 2026-12-03.** In Chromium, for the Fairfax example: the
+  dialog named the tour and "6 stops and 15 media files", took focus on the
+  panel itself, held *Close and delete* disabled, and both Escape and *Keep
+  working* backed out. After *Download tour.tsp* it armed; confirming landed on
+  the welcome screen, no "Save failed" appeared in the next 1.5 s, and
+  `GET /api/session` answered `{"open":false}`. The ticked-acknowledgement
+  path was used for every other close in the check. The session directory
+  itself was not inspected.
 
 ## 12. The blob download out of the close dialog
 
@@ -335,26 +366,42 @@ console was clean was not recorded.*
   open. Fail: a saved file of 0
   bytes or a truncated archive means the object URL was revoked too early —
   `REVOKE_DELAY_MS` in `close-dialog.ts`.
+- **Closed locally, 2026-12-03.** The button now reads *Download tour.tsp*. In
+  Chromium it saved `tour.tsp`, 4,527,023 bytes (the same size as the top
+  bar's *Export bundle*, `fairfax-old-town.tsp`), the dialog said "tour.tsp —
+  4.5 MB — check your downloads before closing", and that file, dropped on the
+  welcome screen after the close, came back with 6 stops and 15 media files.
+  Not checked: Safari and Firefox.
 
-## 13. A real `.zip` dragged onto the drop zone
+## 13. A real `.tsp` (or `.zip`) dragged onto the drop zone
 
 *Entries 13 to 18 are the drop zone. The author believes it was exercised
 (2026-11-06) but did not record which of these gestures were tried, so they
 stay listed until each has a result written against it.*
 
 - **Unproven:** that dragging a bundle onto the dashed area imports it. The
-  drop handler reads a single `.zip` straight out of `DataTransfer` and posts
+  drop handler reads a single `.tsp` (or older `.zip`) straight out of `DataTransfer` and posts
   it to `/api/session/import` — without `force`, deliberately, so a drop onto
   a stale welcome screen is refused rather than replacing another tab's tour.
 - **Why not here:** no browser, so no drag. jsdom specs build a `DataTransfer`
   by hand, which proves the sorting and the posting, not the gesture.
-- **Close it:** entries 11 and 12 together leave you with a `tour.zip` and
-  nothing open, which is exactly the state this needs. Drag that `tour.zip`
-  onto the drop zone. Pass: the dashed area highlights while the file is over
+- **Close it:** entries 11 and 12 together leave you with an exported `.tsp` and
+  nothing open, which is exactly the state this needs. Drag that `.tsp` (an
+  older `.zip` also works) onto the drop zone. Pass: the dashed area highlights while the file is over
   it, "Opening…" appears, and you land in the editor with the tour. Then close
   again and drag a `.zip` that is **not** a tour bundle: pass is the backend's
   own refusal shown on the welcome screen, with the screen still usable and
   nothing open.
+- **Partly closed, 2026-12-03.** In Chromium, a `DataTransfer` built in the
+  page from a real exported `.tsp` and dispatched as `dragenter`, `dragover`
+  and `drop` on the zone: the zone took its highlight, "Opening…" appeared,
+  and the tour opened (both a fresh empty tour's export and the Fairfax
+  `tour.tsp`). A `.tsp` that is not a zip was refused on the welcome screen
+  with "that file is not a zip archive", nothing open; a `.tsp` dropped with
+  another file gave "Drop just the .tsp." *choose files* with the `.tsp` also
+  imported. **Still unproven:** a drag from the Finder, which a script cannot
+  make; it is on the production checklist. Note the refusal's wording names a
+  zip, which the interface otherwise never does.
 
 ## 14. A real folder dragged onto the drop zone
 
@@ -479,6 +526,13 @@ components at all.*
   (ADR 0005). **Still worth checking the number — 15, not 9 — because that
   refusal has only been seen from the test suite, never from a browser's file
   picker**, which is the half of this entry that remains unverified.
+- **Partly closed, 2026-12-03.** In Chromium, *choose a folder* given a folder
+  holding `tour.json` and `media/` (with `media/pano/`) through Playwright's
+  file chooser: the import opened with 6 stops, and the close dialog said 15
+  media files, so the `pano/` nesting survived. Playwright hands the folder to
+  Chromium's own `webkitdirectory` handling, which builds the relative paths,
+  but it is not the macOS folder dialog. The flat *choose files* refusal was
+  not tried.
 
 ## 18. The stray-drop guard
 
@@ -491,13 +545,13 @@ components at all.*
   `preventDefault`, deliberately: a near miss does nothing and the author
   tries again, rather than the whole page quietly becoming a drop target.
   Narrowed since: it skips a drag over an `input` or `textarea`, so text can
-  still be dropped into the *New empty tour* title box, and it answers
+  still be dropped into the *Start an empty tour* title box, and it answers
   `dragover` only for a drag carrying files, so a drag of selected text does
   not give the whole page a "you may drop here" cursor.
 - **Why not here:** jsdom has no default drop behaviour to prevent, so the
   spec can only assert that `preventDefault` was or was not called.
 - **Close it:** back to the welcome screen once more (entry 17's flat
-  selection will have opened a tour), then drop a `.zip` on the guides column,
+  selection will have opened a tour), then drop a `.tsp` on the green side panel,
   and again on the page margin. Pass: nothing happens and the welcome screen
   is still there. Fail: the browser navigates to the file. Then select some
   text on the page and drag it: the cursor must not say the margin accepts it,

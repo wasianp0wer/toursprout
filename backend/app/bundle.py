@@ -156,7 +156,7 @@ def read_bundle(
     `dest` empty or half-populated either. See `_swap_in`.
     """
     if not zipfile.is_zipfile(zip_path):
-        raise BundleError("that file is not a zip archive")
+        raise BundleError("that file is not a Toursprout bundle (.tsp)")
 
     with zipfile.ZipFile(zip_path) as zf:
         infos = zf.infolist()

@@ -97,7 +97,8 @@ describe('CloseDialog', () => {
     // In the document when it was clicked, and gone again afterwards:
     // inserting the anchor is a real historical requirement for a download
     // click, and leaving it behind would litter the page.
-    expect(handoffs).toEqual([{ href: 'blob:tour', download: 'tour.zip', inDocument: true }]);
+    expect(handoffs).toEqual([{ href: 'blob:tour', download: 'tour.tsp', inDocument: true }]);
+    expect(q('[data-download]')?.textContent).toContain('Download tour.tsp');
     expect(document.querySelectorAll('a[download]').length).toBe(0);
     // Not revoked out from under a save still being written: a big archive
     // takes longer than a tick.

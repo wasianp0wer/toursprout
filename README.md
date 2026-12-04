@@ -6,7 +6,7 @@ of Old Town Fairfax, Virginia, with text, archival photography and narration
 anchored to points in the world and overlaid on 360° panoramas.
 
 It has grown from a one-tour prototype into an authoring application: the tour
-is a portable document (`tour.json` plus `media/`, exportable as a `.zip`),
+is a portable document (`tour.json` plus `media/`, exportable as a `.tsp`),
 an editor at `/edit` changes it, and it can be published as a static site that
 needs no backend. There is still one hand-authored tour. The editor's
 close dialog and microphone recorder have never been seen running in a
@@ -69,7 +69,7 @@ move it). A second browser, or a private window, gets its own empty session.
 `/` works out who is asking: with nothing open in this browser's session it
 shows a welcome screen, where *Old Town
 Fairfax* opens the committed six-stop tour — document, media and all — in one
-click, and where a `.zip` or a loose `tour.json` with its media folder can be
+click, and where a `.tsp` or a loose `tour.json` with its media folder can be
 dropped instead; with a tour open it goes straight to the editor; and on a
 published static site, where there is no backend to answer, it is the viewer.
 `/view` is the viewer with a backend up, which is what the editor's *Preview*
