@@ -109,11 +109,14 @@ export function deleteStop(tour: Tour, stopId: string): Tour {
 }
 
 export function moveStop(tour: Tour, stopId: string, delta: number): Tour {
-  const from = tour.stops.findIndex((s) => s.id === stopId);
+  // Move within `order` sequence (what the outline shows), not array position:
+  // a loaded document need not list its stops in order. Sorting first also
+  // brings the array back in line with renumberStops' array-index invariant.
+  const stops = [...tour.stops].sort((a, b) => a.order - b.order);
+  const from = stops.findIndex((s) => s.id === stopId);
   if (from < 0) return tour;
   const to = from + delta;
-  if (to < 0 || to >= tour.stops.length) return tour; // clamp, do not throw
-  const stops = [...tour.stops];
+  if (to < 0 || to >= stops.length) return tour; // clamp, do not throw
   const [moved] = stops.splice(from, 1);
   stops.splice(to, 0, moved);
   return { ...tour, stops: renumberStops(stops) };
