@@ -284,7 +284,7 @@ import reads a `.tsp` or an older `.zip` the same way.
 3. `''` is `EntryPage`, not the viewer. `build_site` marks the zip's
    `index.html` (`mark_published`: valueless `data-published` on `<html>`) and
    writes every entry at 0644; the on-disk `dist/index.html` is deliberately
-   left unmarked. `isPublishedPage` in `entry/entry-page.ts` is where the
+   left unmarked. `isPublishedPage` in `core/published-page.ts` (re-exported by `entry/entry-page.ts`) is where the
    decision lives: marked, it reveals the `ViewerPage` it already mounted and
    makes no `/api` request; unmarked, it is the authoring host by contract and
    asks `GET /api/session`, **with no deadline**, reading the answer three
