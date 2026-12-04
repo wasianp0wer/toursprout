@@ -45,13 +45,13 @@ same commit gave the unmarked page a 30 s fallback; it was found to be shorter
 than the 73.2 s answer and was withdrawn. The second change, by the author's
 ruling that an unmarked page *is* the authoring host by contract, is what the
 code does now: an unmarked page awaits `/api/session` with **no deadline**,
-shows "Waiting for the tour service…" after 5 s as information only, and reads
+shows a sprout loader from the first frame, which takes the label "Waiting for the tour service…" after 5 s as information only, and reads
 the answer three ways: status 0, a 404 or a 200 that is not a session summary
 reveals the viewer at once (static-host signatures); a session summary goes to
 `/edit` or the welcome screen; every other 4xx and every 5xx is a visible
 "broken" message with the status, with no navigation. The accepted trade: a
 hand-copied, *unpublished* `dist/` on a static host that *black-holes* `/api`
-shows the waiting line for good (reasoned, not observed). Every zip entry is
+shows the waiting label for good (reasoned, not observed). Every zip entry is
 also written at 0644 now (the session's 0600 used to leak onto `tour-data/*`).
 None of it has been seen in a browser or on the host: `UNVERIFIED.md` entry 45,
 which supersedes 20 to 22.
@@ -237,7 +237,7 @@ The checklist for the first browser session, in the order to do it, is
   case. `{open: true}` → go to `/edit`. `{open: false}` → the welcome screen,
   a lazy chunk. Any other 4xx, or any 5xx → a "broken" message carrying the
   status, the viewer not shown, nothing navigating. After 5 s without an
-  answer a "Waiting for the tour service…" line appears; it decides nothing.
+  answer the sprout loader, wordless until then, takes the label "Waiting for the tour service…"; it decides nothing.
   The viewer is mounted from the first paint and merely hidden while the
   request is outstanding, so its `tour-data/` fetches are already in flight
   when the answer is "no backend". See `ARCHITECTURE.md`, "Routing: who is
@@ -315,7 +315,8 @@ The checklist for the first browser session, in the order to do it, is
   POST   /api/session/media                one upload, through store_media
   GET    /api/session/export               <tour id>.tsp, sent as application/octet-stream;
                                            409 on missing media
-  GET    /api/session/publish              a backend-free static site
+  GET    /api/session/publish              a backend-free static site; optional paper,
+                                           accent, muted (#rrggbb) boot colours
   ```
 - **Shipped examples.** `content/examples/<id>/` holds `example.json` (title,
   description, `document`, `mediaDir`) and a frozen `tour.json`;
@@ -329,7 +330,10 @@ The checklist for the first browser session, in the order to do it, is
   and the Makefile's `content:` recipe as text and fail if either names that
   directory.
 - **Publish.** `GET /api/session/publish` returns a static site (built app plus
-  the working directory under `tour-data/`).
+  the working directory under `tour-data/`). It also writes the tour's icon and
+  title into the page, and the tour's boot colours (the `paper`, `accent` and
+  `muted` query parameters, filled by the editor from `resolveTheme`) onto the
+  `<html>` tag for the loader and the first paint.
 - **Themes.** The viewer reads the tour's `theme` and dresses itself in it; the
   editor opens a *Theme* dialog from a button in its header (preset, colours,
   type pairing, type scale, layout, a contrast readout that warns and never
@@ -903,7 +907,7 @@ Two things worth keeping in mind afterwards:
   wait is one using an unpublished bundle hand-copied onto a static host that
   black-holes `/api`, and they wait indefinitely: the unmarked path has no
   deadline (the 30 s one that replaced the 2 s was withdrawn because the host
-  once took 73.2 s), so they see the waiting line and never the tour.
+  once took 73.2 s), so they see the waiting loader and never the tour.
 
 One thing this branch broke and the documentation pass caught: **the viewer's
 own 404 message had gone stale in exactly the way the entry above describes.**
