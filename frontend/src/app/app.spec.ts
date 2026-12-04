@@ -27,58 +27,55 @@ describe('app routing', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  it("routes '' to the entry page", async () => {
+  afterEach(() => { delete document.documentElement.dataset['published']; });
+
+  function failViewerBootstrap(): void {
+    http.expectOne('tour-data/config.json').error(new ProgressEvent('network'));
+    http.expectOne('tour-data/tour.json').error(new ProgressEvent('network'));
+  }
+
+  it("routes '' to the entry page, 'view' to the viewer, 'edit' to the editor and 'guides' to the guides", async () => {
     const harness = await RouterTestingHarness.create('/');
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(EntryPage);
     // The entry page mounts the viewer at once and probes for a backend
     // alongside it, so all three requests are in flight from one navigation.
-    http.expectOne('tour-data/config.json').error(new ProgressEvent('network'));
-    http.expectOne('tour-data/tour.json').error(new ProgressEvent('network'));
+    failViewerBootstrap();
     http.expectOne('/api/session').flush({ open: false });
-  });
 
-  // '/view' is the viewer on its own, with no probe and no redirect. The
-  // editor's Preview link (Task 7 adds it; editor-page.html has only Export
-  // and Publish today) will need somewhere to send an author whose tour is
-  // open, and '' would bounce them straight back to '/edit'.
-  it("routes 'view' to the viewer", async () => {
-    const harness = await RouterTestingHarness.create('/view');
+    // '/view' is the viewer on its own, with no probe and no redirect.
+    await harness.navigateByUrl('/view');
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ViewerPage);
-    http.expectOne('tour-data/config.json').error(new ProgressEvent('network'));
-    http.expectOne('tour-data/tour.json').error(new ProgressEvent('network'));
-  });
+    failViewerBootstrap();
+    http.expectNone('/api/session');
 
-  it("routes 'edit' to the editor", async () => {
-    const harness = await RouterTestingHarness.create('/edit');
+    for (const url of ['/guides?guide=getting-started', '/guides']) {
+      await harness.navigateByUrl(url);
+      expect(harness.routeDebugElement?.componentInstance, url).toBeInstanceOf(GuidePage);
+    }
+
+    // Last, because an editor with nothing open sends the author back to ''.
+    await harness.navigateByUrl('/edit');
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(EditorPage);
-    http.expectOne('/api/session').flush({ open: false });
-  });
-
-  it.each(['/guides?guide=getting-started', '/guides'])("routes %s to the guides", async (url) => {
-    const harness = await RouterTestingHarness.create(url);
-    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(GuidePage);
+    http.expectOne('/api/session');
   });
 
   // A published site carries the whole dist, guides chunk included, but must
   // never show them: the guide URL falls through to the viewer.
-  describe('on a published page', () => {
-    beforeEach(() => { document.documentElement.dataset['published'] = ''; });
-    afterEach(() => { delete document.documentElement.dataset['published']; });
-
-    it('does not show the guides', async () => {
-      const harness = await RouterTestingHarness.create('/guides?guide=getting-started');
-      expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ViewerPage);
-      http.expectOne('tour-data/config.json').error(new ProgressEvent('network'));
-      http.expectOne('tour-data/tour.json').error(new ProgressEvent('network'));
-    });
+  it('sends the guides URL to the viewer on a published page', async () => {
+    document.documentElement.dataset['published'] = '';
+    const harness = await RouterTestingHarness.create('/guides?guide=getting-started');
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ViewerPage);
+    failViewerBootstrap();
   });
 
   // A published site opened as https://host/tour/index.html leaves the router
   // the remainder `index.html`; without a wildcard that renders nothing.
-  it.each(['/index.html', '/anything/at/all'])("routes unmatched %s to the viewer", async (url) => {
-    const harness = await RouterTestingHarness.create(url);
+  it('routes unmatched URLs to the viewer', async () => {
+    const harness = await RouterTestingHarness.create('/index.html');
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ViewerPage);
-    http.expectOne('tour-data/config.json').error(new ProgressEvent('network'));
-    http.expectOne('tour-data/tour.json').error(new ProgressEvent('network'));
+    failViewerBootstrap();
+
+    await harness.navigateByUrl('/anything/at/all');
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ViewerPage);
   });
 });
