@@ -187,10 +187,10 @@ app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-d
   border: 1px solid var(--ed-field-edge); border-radius: 4px;
   padding: 0.3rem 0.6rem; cursor: pointer;
 }
-app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(button):hover:not(:disabled) { border-color: var(--ed-muted); }
+app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(button):hover:not(:disabled) { border-color: var(--ed-leaf-text); }
 app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(button):disabled { opacity: 0.5; cursor: default; }
 
-/* One focus ring for every control, in the editor's leaf green (dark enough to read as an edge on white). */
+/* One focus ring for every control, in --ed-leaf-text (the decoration-only --ed-leaf is too pale to read as an edge on white). */
 app-editor-page :where(header, app-outline-pane, app-inspector-pane, app-theme-dialog) :where(input, select, textarea, button, a):focus-visible {
   outline: 2px solid var(--ed-leaf-text); outline-offset: 1px;
 }

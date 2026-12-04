@@ -69,4 +69,8 @@ describe('editor palette', () => {
     expect(block).not.toContain('color-scheme: dark');
     for (const old of OLD) expect(block.toLowerCase(), `shared block still has ${old}`).not.toContain(old);
   });
+
+  it('the shared button hover edge is leaf text, not muted grey', () => {
+    expect(editorBlock()).toMatch(/:where\(button\):hover:not\(:disabled\)\s*\{\s*border-color:\s*var\(--ed-leaf-text\);/);
+  });
 });
