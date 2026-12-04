@@ -6,34 +6,75 @@
   <section class="shell" data-shell>
     <header>
       <img class="app-logo" src="favicon.png" alt="" data-app-logo />
-      <input class="tour-title" type="text" aria-label="Tour title" data-tour-title [value]="store.draft()?.title ?? ''" (input)="setTitle($any($event.target).value)" />
-      <input class="tour-description" type="text" aria-label="Tour description" placeholder="A line about this tour" data-tour-description [value]="store.draft()?.description ?? ''" (input)="setDescription($any($event.target).value)" />
+      <input
+        class="tour-title"
+        type="text"
+        aria-label="Tour title"
+        data-tour-title
+        [value]="store.draft()?.title ?? ''"
+        (input)="setTitle($any($event.target).value)"
+      />
+      <input
+        class="tour-description"
+        type="text"
+        aria-label="Tour description"
+        placeholder="A line about this tour"
+        data-tour-description
+        [value]="store.draft()?.description ?? ''"
+        (input)="setDescription($any($event.target).value)"
+      />
       <span class="autosave-status" data-autosave-status>{{ saveLabel() }}</span>
       <!-- Here rather than in the sidebar: an author sets a theme once and
            then edits stops for an hour, so it belongs with the other
            occasional acts and not holding space away from the inspector. -->
-      <button type="button" class="open-theme" data-open-theme (click)="theming.set(true)">Theme</button>
+      <button type="button" class="open-theme" data-open-theme (click)="theming.set(true)">
+        Theme
+      </button>
       <!-- A plain link, not a routerLink, on purpose: the full page load is
            what guarantees the viewer bootstraps `tour-data/` afresh, which
            is exactly what a preview is for. -->
       <a href="/view" data-preview>Preview</a>
-      <a href="/api/session/export" download data-export>Export bundle</a>
+      <a href="/api/session/export" download data-export>Save file</a>
       <a href="/api/session/publish" download data-publish>Publish site</a>
       <!-- A new tab, so the editor's open tour and unsaved state stay put. -->
-      <a href="/guides?guide=getting-started" target="_blank" rel="noopener" data-guides-link>Guides</a>
+      <a href="/guides?guide=getting-started" target="_blank" rel="noopener" data-guides-link
+        >Guides</a
+      >
       @if (recoveryKey(); as key) {
         <!-- Always on screen, because the moment it is needed is the moment
              the browser has forgotten everything else. Readonly rather than
              text so it can be selected and copied but not mistyped over. -->
         <label class="recovery">
           Recovery key
-          <input type="text" readonly size="16" aria-label="Recovery key" data-recovery-key [value]="key" (focus)="$any($event.target).select()" />
+          <input
+            type="text"
+            readonly
+            size="16"
+            aria-label="Recovery key"
+            data-recovery-key
+            [value]="key"
+            (focus)="$any($event.target).select()"
+          />
         </label>
-        <button type="button" class="copy-key" data-copy-recovery-key [attr.data-copy-state]="copyState()" (click)="copyRecoveryKey()">{{
-          copyState() === 'copied' ? 'Copied' : copyState() === 'failed' ? 'Select the key and copy it' : 'Copy'
-        }}</button>
+        <button
+          type="button"
+          class="copy-key"
+          data-copy-recovery-key
+          [attr.data-copy-state]="copyState()"
+          (click)="copyRecoveryKey()"
+        >
+          {{
+            copyState() === 'copied'
+              ? 'Copied'
+              : copyState() === 'failed'
+                ? 'Select the key and copy it'
+                : 'Copy'
+          }}
+        </button>
       }
-      <button type="button" class="close-tour" data-close-tour (click)="askToClose()">Close tour</button>
+      <button type="button" class="close-tour" data-close-tour (click)="askToClose()">
+        Close tour
+      </button>
     </header>
     @if (autosave.status() === 'error' && autosave.message()) {
       <p class="fatal" data-autosave-error>{{ autosave.message() }}</p>
