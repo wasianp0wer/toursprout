@@ -1,180 +1,178 @@
 # Toursprout
 
-A digital-humanities framework that tells historical walking
-tours over real street-level imagery. This proof of concept is a six-stop tour
-of Old Town Fairfax, Virginia, with text, archival photography and narration
-anchored to points in the world and overlaid on 360° panoramas.
+Toursprout is a digital-humanities framework for building historical walking
+tours on top of real street-level imagery. A tour is a sequence of stops, each
+with text, archival photographs and narration placed in the world and shown
+over 360° panoramas or flat street photos.
 
-It has grown from a one-tour prototype into an authoring application: the tour
-is a portable document (`tour.json` plus `media/`, exportable as a `.tsp`),
-an editor at `/edit` changes it, and it can be published as a static site that
-needs no backend. There is still one hand-authored tour. The editor's
-close dialog and microphone recorder have never been seen running in a
-browser, because none can launch in the development environment
-(`docs/UNVERIFIED.md` says exactly what has and has not been seen). The
-**schema** is the part meant to survive.
+The repository includes a six-stop sample tour of Old Town Fairfax, Virginia.
 
-It can run on your own machine, or be hosted so that several historians each
-author in their own browser: `docs/DEPLOY.md` is the runbook for the host, and
-`docs/FOR-HISTORIANS.md` is the one page a historian is given.
+Toursprout has three parts:
 
-## What it is made of
+- **A tour format.** A tour is a `tour.json` file plus a `media/` folder, and
+  can be exported as a single `.tsp` file.
+- **An editor** at `/edit` for creating and changing tours in the browser.
+- **A viewer** that can be published as a static site with no backend.
 
-| Layer | Choice |
+It can run on a single machine or be hosted so that several authors each work
+in their own browser.
+
+## Features
+
+- **Walk the tour.** Arrows in the panorama lead toward the next stop, and the
+  tour advances automatically when you get within 30 m of it. `Next` and
+  `Previous` skip ahead or back without walking.
+- **Compare then and now.** Archival photographs are placed where they were
+  taken, each with a slider that fades between the photograph and the present
+  view. The sample tour shows this at the Fairfax County Historic Courthouse
+  with photographs from 1863 and about 1918.
+- **Align photographs.** The editor places a photograph on the map, works out
+  its heading from the panorama, and lets you set every value by hand.
+- **Add media.** Upload images and audio, or record narration from the
+  microphone.
+- **Search.** Find Mapillary imagery near a location (panoramas, plus flat and
+  fisheye images where no panorama exists) and find places through
+  OpenStreetMap.
+- **Autosave.** Edits are saved shortly after each change.
+
+## Built with
+
+| Layer | Technology |
 | --- | --- |
-| Map geometry and place identity | OpenStreetMap (Overpass, raster tiles) |
-| Street-level imagery | Mapillary, CC-BY-SA 4.0 — 360° panoramas where they exist, and flat or fisheye capture where they do not |
-| Archival photography | Library of Congress, public domain |
-| Narration | The committed tour's clips were synthesised on macOS and are labelled as synthetic; in the editor, narration is recorded from the microphone |
-| Backend | FastAPI, pydantic, Python 3.12 or newer (`requires-python`; CI and the deploy use 3.12) |
+| Maps and places | OpenStreetMap (Overpass API, raster tiles) |
+| Street-level imagery | Mapillary (CC-BY-SA 4.0) |
+| Archival photography | Library of Congress (public domain) |
+| Backend | Python 3.12+, FastAPI, pydantic |
 | Frontend | Angular 22, Leaflet 1.9, mapillary-js 4 |
 
-OpenStreetMap has no street-level imagery of its own; that is what Mapillary
-supplies. All six stops were chosen by probing actual Mapillary coverage
-before any content was written — see `content/scripts/probe_coverage.py` and
-`content/coverage-report.json`.
+## Getting started
 
-**A stop no longer needs a 360 panorama.** Old Town Fairfax happens to be
-covered by dense 360 imagery from one 2026-08 campaign, and the committed tour
-keeps it, but much of the world is covered only by phone and dashcam capture.
-The editor's search lists flat and fisheye imagery alongside panoramas,
-labelled, so a tour can be authored where no panorama exists. A flat stop
-shows one direction and cannot be turned, which is a property of the imagery
-rather than a limit of the schema — `docs/FOR-HISTORIANS.md` says what that
-means for an author.
+### Requirements
 
-## Prerequisites
+- **Node.js 24.** Angular 22 does not support Node 25.
+- **Python 3.12 or newer.**
+- **[uv](https://docs.astral.sh/uv/)** for the Python environment.
+- **A Mapillary access token** (optional). Needed for the editor's imagery
+  search and for regenerating content. The sample tour runs without it.
 
-- **Node 24** — Angular 22 rejects Node 25. The Makefile pins the path.
-- **uv** with `UV_CACHE_DIR` set (the Makefile does this).
-- **A Mapillary token** in `backend/.env` as `MAPILLARY_TOKEN=MLY|...`.
-  Needed to regenerate content and for the editor's panorama search, which
-  runs in the browser with this token; the committed tour runs without it.
+### Setup
 
-Read `docs/ENVIRONMENT.md` before debugging anything. It records several
-non-obvious constraints that each cost real time to find.
+1. Clone the repository and install the frontend dependencies:
 
-## Running it
+   ```sh
+   cd frontend
+   npm ci
+   ```
 
-```sh
-make serve      # builds the frontend, serves everything on :8000
-```
+   The backend dependencies are installed automatically by `uv` the first
+   time you run a `make` target.
 
-Then open <http://localhost:8000>. FastAPI serves both the API and the built
-Angular bundle, so there is one process and no proxy. Your open tour belongs
-to your browser, not to the server: the first request sets a `tour_sid`
-cookie and the tour lives in a directory named by it, under `sessions_dir`
-(default `~/.clio-wired/sessions`; set `SESSIONS_DIR` in `backend/.env` to
-move it). A second browser, or a private window, gets its own empty session.
-`/` works out who is asking: with nothing open in this browser's session it
-shows a welcome screen, where *Old Town
-Fairfax* opens the committed six-stop tour — document, media and all — in one
-click, and where a `.tsp` or a loose `tour.json` with its media folder can be
-dropped instead; with a tour open it goes straight to the editor; and on a
-published static site, where there is no backend to answer, it is the viewer.
-`/view` is the viewer with a backend up, which is what the editor's *Preview*
-link uses. `docs/HANDOFF.md` has the same operations as `curl`, for a terminal
-with no browser, plus exporting and publishing.
+2. If you have a Mapillary token, add it to `backend/.env`:
 
-## Walking and comparing
+   ```sh
+   MAPILLARY_TOKEN=MLY|...
+   ```
 
-**Walk it.** Ground arrows in the panorama are real navigation: the one leading
-toward the next stop is highlighted, and following it walks the street image by
-image. Come within 30 m of a stop and the tour advances itself. A green
-destination marker shows where the next stop is when the arrow is out of view.
-`Next` and `Previous` still skip instantly if you would rather not walk.
+3. Point the Makefile at your Node 24 installation. The Makefile sets
+   `NODE_BIN` to a fixed path; override it on the command line with the
+   directory that contains your Node 24 `node` binary:
 
-**Compare then and now.** The Fairfax County Historic Courthouse carries two
-Library of Congress photographs — 1863, with Union cavalry and a soldier in the
-cupola, and about 1918 — standing in the world where the building is. Each photograph gets its own slider in the stop panel, fading between it and
-the present view. A stop opens with the first photograph ghosted in and the
-rest hidden, so several semi-transparent images do not overlap into a muddle —
-drag one down and another up to compare eras one at a time.
+   ```sh
+   make serve NODE_BIN="$(dirname "$(which node)")"
+   ```
 
-Rephotography is demonstrated at the courthouse because that is where the
-archive actually is. Targeted searching found essentially no Old Town Fairfax
-imagery for the other five stops; the mechanism is general, the content is not.
+See `docs/ENVIRONMENT.md` if you run into setup problems.
 
-**Aligning a photograph.** Georeferencing by eye needs a browser. Open the
-editor at <http://localhost:8000/edit> with a tour open in the session: the
-map places the photograph on the ground and sets its heading, the panorama
-shows how it sits in the real view, and the inspector sets every value
-numerically. Edits autosave about half a second after the last change, while the editor
-is open; the header reads "All changes saved" once one has landed and "Save
-failed" if the backend rejected it (the draft is kept, and the next edit
-retries). The heading is always derived from where the
-panorama actually stands, never typed in blind, because every hand-guessed
-bearing in this project's history was wrong, one by 138 degrees; the editor
-refuses to derive one until the panorama has loaded. **The committed anchors
-are estimates, improved by hand in commit `de48b0d` but not finished** —
-further alignment needs someone at a browser. The old `?align=1` mode is gone.
-
-**Bringing media in.** The editor uploads images and audio into the open tour
-and records narration from the microphone; the recorder prefers `audio/mp4`
-where `MediaRecorder.isTypeSupported` allows it, otherwise whatever the browser
-produces by default (the sniffer accepts WebM and Ogg as well as MP4). Two
-searches help find where things are. **Panorama search runs in the browser**,
-straight to `graph.mapillary.com` with the token from the viewer config (the
-hosted server cannot reach Mapillary), and **place search** goes through the
-backend to OpenStreetMap's Overpass. Searching the Library of Congress from
-inside the editor, and synthesising narration with macOS `say`, were
-**removed**: loc.gov refuses the host, and `say` exists on neither the host nor
-a Windows laptop. A historian finds a photograph at loc.gov in their own
-browser and uploads it (`docs/FOR-HISTORIANS.md`). The reasons, and the
-measurements behind them, are in
-`docs/decisions/0006-host-it-one-session-per-browser.md`; the upload rules
-are in `docs/decisions/0004-media-comes-in-by-content-and-tools-wrap-the-scripts.md`.
-
-## Tests
+### Running
 
 ```sh
-make check      # lint + backend tests + frontend tests + production build (counts: docs/HANDOFF.md)
+make serve
 ```
 
-Browser end-to-end tests exist in `frontend/tests/e2e/` but **cannot run inside
-the Claude Code sandbox** — no browser engine can launch there. Run them from
-an ordinary terminal:
+This builds the frontend and serves the app at <http://localhost:8000>.
+FastAPI serves both the API and the built frontend, so there is only one
+process to run.
 
-```sh
-make e2e
-```
+- `/` shows a welcome screen. From there you can open the sample Old Town
+  Fairfax tour, or drop in a `.tsp` file or a `tour.json` with its media
+  folder.
+- `/edit` opens the editor for the current tour.
+- `/view` shows the tour in the viewer.
 
-## Regenerating content
+Each browser gets its own session, so a second browser or a private window
+starts with no tour open. Sessions are stored in `~/.clio-wired/sessions` by
+default; set `SESSIONS_DIR` in `backend/.env` to change this.
 
-```sh
-make content
-```
+`docs/HANDOFF.md` covers exporting, publishing a static site, and using the
+API from the command line.
 
-This probes Mapillary coverage, caches a panorama per stop, fetches archival
-images with their rights metadata, synthesizes narration, and assembles
-`content/tours/fairfax-old-town.json` — validating it against the pydantic
-schema before writing. This pipeline is independent of the editor, and its
-input `content/source/stops.json` has drifted from the hand-tuned committed
-JSON, so running it overwrites that alignment work; see `docs/HANDOFF.md`
-(Outstanding, item 2) before running it.
+## Development
 
-## Provenance
+### Common commands
 
-Every overlay carries a required `credit` block: a `sourced` credit names
-where the material came from (source, URL, licence), and an `original` credit
-covers the author's own recordings and photographs, which have no URL to give
-(creator, licence). A missing credit is a schema validation failure. Mapillary
-imagery is CC-BY-SA 4.0 and attributed in the interface. Narration is
-synthesized and labelled as such.
+| Command | What it does |
+| --- | --- |
+| `make serve` | Build the frontend and run the server on port 8000 |
+| `make check` | Lint, run backend and frontend tests, and build |
+| `make e2e` | Run the Playwright browser tests |
+| `make content` | Regenerate the sample tour content |
+| `make clean` | Remove build and test output |
 
-**The historical text is a draft written for this prototype and has not been
-reviewed.** It lives in `content/source/stops.json` so it can be corrected
-without touching code.
+### Tests
 
-## Documents
+Run `make check` before opening a pull request. CI runs the same checks on
+every push and pull request.
 
-- `docs/superpowers/specs/2026-09-20-walking-tour-framework-design.md` — design
-- `docs/superpowers/plans/2026-09-20-walking-tour-prototype.md` — implementation plan
-- `docs/ENVIRONMENT.md` — verified environment constraints
-- `docs/DEPLOY.md` — putting it on the Reclaim host: a numbered runbook with stop-and-report points, and every setting
-- `docs/FOR-HISTORIANS.md` — the one page a historian tester is given
-- `docs/HANDOFF.md` — current state, how to run it, landmines, open questions
-- `docs/UNVERIFIED.md` — everything no one has seen work, each with the check that closes it; start here at a browser
-- `docs/ARCHITECTURE.md` — how the parts fit and what each layer may not do
-- `docs/CHANGING-THINGS.md` — where a given change goes
-- `docs/decisions/` — decision records; start at `docs/decisions/README.md`
+The end-to-end tests in `frontend/tests/e2e/` need a browser. Install one once
+with `cd frontend && npx playwright install chromium`, then run `make e2e`.
+
+### Regenerating content
+
+`make content` rebuilds `content/tours/fairfax-old-town.json` from
+`content/source/stops.json`: it checks Mapillary coverage, downloads
+panoramas and archival images, generates narration, and validates the result
+against the schema.
+
+**Running it overwrites hand-made changes to the tour JSON**, including the
+photograph alignment. Read the "Outstanding" section of `docs/HANDOFF.md`
+before running it.
+
+### Contributing
+
+1. Create a branch from `main`.
+2. Make your change, with tests where it makes sense.
+3. Run `make check`.
+4. Open a pull request against `main`.
+
+Start with `docs/ARCHITECTURE.md` to see how the parts fit together, and
+`docs/CHANGING-THINGS.md` to find where a particular change belongs. Larger
+design choices are recorded in `docs/decisions/`.
+
+Deployment is done by hand; see `docs/DEPLOY.md`.
+
+## Content and credits
+
+Every overlay must include a credit, which the schema enforces:
+
+- **Sourced** material names its source, URL and licence.
+- **Original** material, such as an author's own recordings or photographs,
+  names its creator and licence.
+
+Mapillary imagery is credited in the interface. The narration in the sample
+tour was generated with text-to-speech and is labelled as such.
+
+The historical text in the sample tour has not yet been reviewed. It lives in
+`content/source/stops.json` and can be corrected without changing any code.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| `docs/ARCHITECTURE.md` | How the system fits together |
+| `docs/CHANGING-THINGS.md` | Where to make a given kind of change |
+| `docs/ENVIRONMENT.md` | Environment requirements and known issues |
+| `docs/HANDOFF.md` | Current state, operations and open questions |
+| `docs/UNVERIFIED.md` | Features not yet tested in a browser, and how to test them |
+| `docs/DEPLOY.md` | Deploying to the hosted server |
+| `docs/FOR-HISTORIANS.md` | Guide for historians authoring tours |
+| `docs/decisions/` | Design decision records |
