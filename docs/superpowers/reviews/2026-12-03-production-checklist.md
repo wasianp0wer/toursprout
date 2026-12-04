@@ -149,7 +149,7 @@ says. Reworded means the guide was changed to match what the app did.
 | Credit the photograph | Pass |
 | Import from Omeka | Pass locally against the demo site (search, item, **Add to this stop**, fields filled, **×** closes). Host and the edge cases: production checklist |
 | Set the photograph into the street view | Pass; **inWorld** is greyed out on a stop with no street view. **Reworded**: a *marker* photograph is listed beside the street view in the viewer, not a dot on the map; field names given as on screen |
-| Line it up with the street | Pass: dragging the dot, dragging the turning handle ("Manual override"), **Derive heading from panorama**, **Raise**, **Lower**, **Larger**, **Smaller**, the **Opacity** slider. **Reworded** arrow keys: after clicking the street view, the arrow keys also stepped the street view to another picture and the editor lost the turning handle, so the guide says to click an empty part of the page first. See concerns |
+| Line it up with the street | Pass: dragging the dot, dragging the turning handle ("Manual override"), **Derive heading from panorama**, **Raise**, **Lower**, **Larger**, **Smaller**, the **Opacity** slider. Arrow keys: **fixed** (commit "Turn off the street view's keyboard navigation in the editor"). Before it, an arrow after a click on the street view also stepped the street view to another picture and the editor lost the turning handle and Derive. After it, arrows and z/c/+/− with the street view focused only move the photograph; the handle, the camera dot and Derive stay |
 
 ### Finding panoramas
 

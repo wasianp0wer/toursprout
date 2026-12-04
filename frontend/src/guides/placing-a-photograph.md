@@ -92,10 +92,9 @@ view yet ([Finding panoramas](/guides?guide=finding-panoramas)).
 
 With the photograph selected:
 
-- **Move it.** Drag its dot on the map to the spot the picture shows. Or use
-  the arrow keys: first click an empty part of the page, such as the dark
-  space below the list. Do not click the street view first: it takes the
-  arrow keys for itself and steps along the street instead.
+- **Move it.** Drag its dot on the map to the spot the picture shows, or use
+  the arrow keys. If you were typing in a box, click the street view first,
+  so that the keys move the picture and not the text.
 - **Turn it.** A smaller handle on the map shows which way the picture faces.
   Drag it round. The editor then says "Manual override". **Derive heading from
   panorama** turns the picture to face the camera again.
