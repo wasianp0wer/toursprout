@@ -42,7 +42,9 @@ const edVars = (css: string) => [...css.matchAll(/var\(\s*(--ed-[a-z-]+)/g)].map
 const styles = () => read('src/styles.css');
 const editorBlock = () => {
   const s = styles();
-  return s.slice(s.indexOf('Editor form controls'));
+  const i = s.indexOf('Editor form controls');
+  if (i === -1) throw new Error("styles.css lost its 'Editor form controls' comment; editorBlock() would slice the wrong text");
+  return s.slice(i);
 };
 
 describe('editor palette', () => {
@@ -87,6 +89,10 @@ describe('editor palette', () => {
     expect(block).toContain('color-scheme: light');
     expect(block).not.toContain('color-scheme: dark');
     for (const old of OLD) expect(block.toLowerCase(), `shared block still has ${old}`).not.toContain(old);
+  });
+
+  it('placeholders use the muted colour', () => {
+    expect(editorBlock()).toMatch(/::placeholder\s*\{\s*color:\s*var\(--ed-muted\);/);
   });
 
   it('the shared button hover edge is leaf text, not muted grey', () => {

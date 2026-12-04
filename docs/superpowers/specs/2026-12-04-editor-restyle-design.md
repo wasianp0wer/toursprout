@@ -56,7 +56,7 @@ were computed with the WCAG formula.
 | Name | Value | Use | Contrast |
 |---|---|---|---|
 | `--ed-bg` | `#fff` | page | — |
-| `--ed-raised` | `#faf9f6` | dialogs, Omeka panel, dropdowns, defaults box | leaf text 4.96, muted 5.14 |
+| `--ed-raised` | `#faf9f6` | Omeka panel, dropdowns, defaults box, empty panes, tooltips (dialogs are white `--ed-bg`) | leaf text 4.96, muted 5.14 |
 | `--ed-ink` | `#1d1d1b` | body text | 15+ |
 | `--ed-muted` | `#6b6a66` | notes, labels, status | 5.41 on white, 4.86 on pale leaf |
 | `--ed-line` | `#dedbd2` | dividers, pane borders (decorative) | — |
@@ -78,8 +78,9 @@ were computed with the WCAG formula.
 These sit on imagery, so they change colour, but each must still stand out on
 both OSM tiles and photos. The builder checks each one in the running app:
 
-- selected marker: leaf text `#3f7a27` with its white ring (unselected stays
-  blue `#2f7fd4`)
+- selected marker: bark `#8c5e4b` with its white ring (unselected stays blue
+  `#2f7fd4`). Leaf text was tried first, but in the browser check it read as
+  the same family as the green panorama dot and wedge
 - footprint stroke: bark `#8c5e4b`, or leaf text if bark disappears on the
   tiles
 - rotation handle: error red border on white
@@ -88,7 +89,7 @@ both OSM tiles and photos. The builder checks each one in the running app:
 - empty map/panorama background: `--ed-raised`
 - panorama controls box: white at 0.95 opacity, `--ed-line` border, ink text,
   leaf-text buttons with white text, range `accent-color` leaf text
-- Leaflet attribution: light background, muted text
+- Leaflet attribution: light background, ink text (the text is 0.62rem and tiles can be dark)
 
 ## Files
 

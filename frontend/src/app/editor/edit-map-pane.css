@@ -6,7 +6,7 @@
 .empty, .handle-note { color: var(--ed-muted); font-size: 0.8rem; margin: 0.5rem 0; }
 
 /* Layers are created by Leaflet outside Angular's template, so these must be global to the host. */
-:host ::ng-deep .leaflet-control-attribution { background: rgba(255, 255, 255, 0.8); color: var(--ed-muted); font-size: 0.62rem; }
+:host ::ng-deep .leaflet-control-attribution { background: rgba(255, 255, 255, 0.8); color: var(--ed-ink); font-size: 0.62rem; }
 :host ::ng-deep .edit-marker span {
   display: block; width: 22px; height: 22px; box-sizing: border-box;
   border-radius: 50%; background: #2f7fd4; border: 2px solid #fff; cursor: grab;
