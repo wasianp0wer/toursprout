@@ -241,7 +241,9 @@ accepts.
 
 ## 6. Change what a bundle contains
 
-A bundle is `bundle.json`, `tour.json` and `media/`, as a zip.
+A bundle is `bundle.json`, `tour.json` and `media/`, as a zip. The author
+sees it as a `.tsp` (Toursprout) file: export names it `<tour id>.tsp`, and
+import reads a `.tsp` or an older `.zip` the same way.
 
 1. `backend/app/bundle.py`: `_ALLOWED_ROOT_FILES` (the import allowlist; it
    exists because the working directory is copied onto the author's public
@@ -388,8 +390,9 @@ for the "four more" list.
 
 ## 9. Add a new way of getting a tour into the session
 
-There are four today — a `.zip`, a loose `tour.json` plus its media, a shipped
-example, and an empty tour — and they converge on one function. A fifth
+There are four today — a `.tsp` bundle (or an older `.zip`), a loose
+`tour.json` plus its media, a shipped example, and an empty tour — and they
+converge on one function. A fifth
 belongs in that shape, not beside it.
 
 1. **Produce a bundle zip and hand it to `Session.replace_from`.** Do not
@@ -620,6 +623,36 @@ rewrite, the escaping, and byte-identical output with no icon),
 real host, or for a browser that ignores a runtime change to the link: all of
 those are `UNVERIFIED.md` entry 46.
 
+## 13. Edit or add a guide
+
+The five in-app guides are Markdown files, read by the build and shown at
+`/guides?guide=<slug>`. No code changes to edit one.
+
+1. **To edit a guide,** change its file in `frontend/src/guides/` and rebuild
+   (`make build`, or `make serve`). The first line must stay `# <Title>`: the
+   page heading, the landing page's link text and the guide list all come
+   from it.
+2. **To add a guide,** create `frontend/src/guides/<slug>.md` starting with
+   `# <Title>`, then add one line to `GUIDES` in
+   `frontend/src/app/guides/guides.ts` (an `import` of the file and a
+   `guide('<slug>', …)` entry). Its place in that list is its place in the
+   reading order, the landing page's Guides line and the previous/next links.
+3. **Links between guides** are written as `/guides?guide=<slug>`, one path
+   segment, because `index.html`'s `<base href="./">` breaks a two-segment
+   URL on a hard load (`guideHref` says why). Do not use `#heading` links: the
+   same base sends them to `/`.
+4. **Check what you wrote in the running app.** A guide that names a button
+   that is not there, or describes it doing something else, is the failure
+   this feature exists to avoid. Button labels go in **bold**, exactly as on
+   screen.
+
+**Fails if incomplete:** `frontend/src/app/guides/guides.spec.ts` (every
+listed guide begins with its exact `# Title`, and the order), and
+`welcome-page.spec.ts` (the landing page's five links, in order). **Nothing
+fails** if a guide's wording no longer matches the app: that is checked by
+hand, against the running app (the browser check for 2026-12-03 is in
+`docs/superpowers/reviews/2026-12-03-production-checklist.md`).
+
 ---
 
 ## Quick index
@@ -644,4 +677,5 @@ those are `UNVERIFIED.md` entry 46.
 | what `/` decides, or a route | `frontend/src/app/app.routes.ts`, then entry 10 |
 | the welcome screen's drop filter or its messages | `frontend/src/app/welcome/dropped-files.ts` (pure), then `welcome-page.ts` |
 | the close dialog's gate, or the bundle download | `frontend/src/app/editor/close-dialog.ts`; the teardown order is `editor-page.ts`'s `closeTour` |
+| a guide's wording, or a new guide | `frontend/src/guides/<slug>.md`; the list is `GUIDES` in `frontend/src/app/guides/guides.ts`; entry 13 |
 | a shipped example | `content/examples/<id>/example.json`; `backend/app/examples.py` reads it. `make content` must keep leaving that directory alone, and `test_content.py` fails if a script or the `content:` recipe names it |
