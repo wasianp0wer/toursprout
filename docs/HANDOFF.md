@@ -694,8 +694,9 @@ candidate for the next session than anything numbered below.
    the ghosted plane in the panorama (stop-panel.ts's `@switch` on `kind`
    hits the `'image'` case that v1's `'rephoto'` kind fell through). Both
    are arguably improvements; see the Costs section of
-   `docs/decisions/0001-three-axes-for-overlays.md`. Current behaviour is
-   pinned by tests in `stop-panel.spec.ts` so the choice stays explicit.
+   `docs/decisions/0001-three-axes-for-overlays.md`. No test pins either
+   since the 2026-12-04 test trim deleted the two `stop-panel.spec.ts` tests
+   that did, so check the courthouse stop by hand when `stop-panel` changes.
 8. **Unverified, from sub-project 3b (media and acquisition):**
    - Recorded audio against the sniffer in a real browser. The MP4 brand is
      the risk, in Safari and also in Chromium, whose recorder prefers MP4 where
@@ -915,7 +916,8 @@ It said *"Open or import one in the editor, or follow 'Opening the existing
 six-stop tour' in docs/HANDOFF.md"* — naming a capability this branch deleted,
 since `/edit` with nothing open now bounces to `/`. It now says *"No tour is
 open. Go to the start screen at / to create one, import a bundle, or open the
-example."*, and `viewer-page.spec.ts` asserts it does not say "in the editor".
+example."*, and `viewer-page.spec.ts` asserted it does not say "in the editor"
+(that test was deleted in the 2026-12-04 trim; no test pins the wording now).
 Shipping a stale pointer in the message a reader sees when nothing is open
 would have been this branch's own defect, committed at the end of it.
 
@@ -923,8 +925,8 @@ Figures after: 407 backend, 599 frontend. Three of those tests arrived with
 this documentation pass rather than the feature: writing a guarantee down is
 what exposed that nothing enforced it, twice — "`make content` leaves
 `content/examples/` alone" (now two tests in `test_content.py`) and "nothing
-recovers a map measured at the wrong size" (now a guard in
-`entry-page.spec.ts`).
+recovers a map measured at the wrong size" (then a guard in
+`entry-page.spec.ts`, deleted in the 2026-12-04 test trim; unpinned now).
 
 The front door has never been seen in a browser either, so it arrives with
 thirteen new `UNVERIFIED.md` entries, and the welcome screen is now that

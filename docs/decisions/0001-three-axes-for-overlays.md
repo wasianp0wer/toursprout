@@ -65,8 +65,10 @@ and nobody has decided whether to fix them (frontend/src/app/stop/stop-panel.ts)
   rendered only a title and credit. The same overlay is `kind: 'image'` in
   v2 and hits the `'image'` case, so an `<img>` now also appears — a
   courthouse photograph is shown twice at once, ghosted into the panorama
-  and as a thumbnail in the panel. Both are arguably improvements; both are
-  pinned by tests in `stop-panel.spec.ts` rather than decided here.
+  and as a thumbnail in the panel. Both are arguably improvements, and
+  neither is decided here. The `stop-panel.spec.ts` tests that pinned them
+  were deleted in the 2026-12-04 test trim, so neither is pinned now; check
+  the courthouse stop by hand if `stop-panel` changes.
 
 ## How the deferred features land on this
 

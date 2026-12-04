@@ -5,10 +5,11 @@ import { cssVariablesFor, resolveTheme, type Theme } from '../core/theme';
  * A static lookalike of the viewer, painted from the same resolved tokens, so
  * the author can see a colour or a typeface land without leaving the editor.
  * It is deliberately NOT the real viewer: it has no map, no panorama and no
- * tour, and it can drift from the viewer's own stylesheets. Two things keep it
- * honest: it consumes only token names, and a test asserts those names are all
- * ones the viewer's stylesheets read too. The full-size check remains the
- * editor's Preview link to /view.
+ * tour, and it can drift from the viewer's own stylesheets. It consumes only
+ * token names, which should all be ones the viewer's stylesheets read too; no
+ * test checks that any more (it was deleted in the 2026-12-04 test trim), so
+ * compare them by hand. The full-size check remains the editor's Preview link
+ * to /view.
  *
  * The host carries `data-type-pairing` and `data-layout`, as the viewer does.
  * That attribute is what makes styles.css hand this subtree --display, --body

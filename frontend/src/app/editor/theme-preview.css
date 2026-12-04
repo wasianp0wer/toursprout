@@ -1,6 +1,7 @@
 /* A lookalike of viewer-page.css, stop-panel.css and the attribution bar, at
-   miniature size. It reads token names only, never a literal colour, and
-   theme-preview's spec checks every name against the viewer's stylesheets. */
+   miniature size. It reads token names only, never a literal colour. No test
+   checks the names against the viewer's stylesheets any more (that check was
+   deleted in the 2026-12-04 test trim), so compare them by hand. */
 :host {
   display: block;
   background: var(--paper);
