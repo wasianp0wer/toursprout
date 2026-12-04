@@ -36,14 +36,20 @@ main { flex: 1 1 auto; min-width: 0; max-width: 40rem; }
 .guide-nav li { margin: 0.25rem 0; }
 .guide-nav a[aria-current='page'] { color: #222; font-weight: 600; text-decoration: none; }
 
-a { color: var(--leaf-text); }
-a:focus-visible { outline: 2px solid var(--leaf-text); outline-offset: 2px; }
+/* The guide's text is Markdown set through [innerHTML], so its elements carry
+   no _ngcontent attribute and a plain `h1` or `a` here would never reach
+   them. `.guide-body ::ng-deep x` keeps each rule scoped to this component
+   while matching what the Markdown made. */
+a, .guide-body ::ng-deep a { color: var(--leaf-text); }
+a:focus-visible, .guide-body ::ng-deep a:focus-visible { outline: 2px solid var(--leaf-text); outline-offset: 2px; }
 
-h1, h2, h3 { font-family: 'EB Garamond', Georgia, serif; font-weight: 500; line-height: 1.2; }
-h1 { font-size: 2.4rem; margin-top: 0; }
-.guide-body h2 { font-size: 1.7rem; margin-top: 2.2rem; }
-.guide-body code { background: #f1f1ec; padding: 0.1em 0.3em; border-radius: 3px; }
-.guide-body img { max-width: 100%; }
+h1, .guide-body ::ng-deep h1, .guide-body ::ng-deep h2, .guide-body ::ng-deep h3 {
+  font-family: 'EB Garamond', Georgia, serif; font-weight: 500; line-height: 1.2;
+}
+h1, .guide-body ::ng-deep h1 { font-size: 2.4rem; margin-top: 0; }
+.guide-body ::ng-deep h2 { font-size: 1.7rem; margin-top: 2.2rem; }
+.guide-body ::ng-deep code { background: #f1f1ec; padding: 0.1em 0.3em; border-radius: 3px; }
+.guide-body ::ng-deep img { max-width: 100%; }
 
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; }
 .next { margin-left: auto; }
